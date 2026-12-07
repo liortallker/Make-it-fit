@@ -251,7 +251,7 @@
   // Writes Z (distance along the view) and ID (triangle index) for every pixel; returns false when WebGL2 is missing.
   const GPU = { gl: null, failed: false, buf: new WeakMap() };
   function gpuRaster(T, W2, H2, Z, ID, c) {
-    if (GPU.failed || T.length / 9 < 6000) return false;
+    if (GPU.failed || T.length / 9 < 6000 || !hwGL()) return false;
     try {
       let gl = GPU.gl;
       if (!gl) {
@@ -331,11 +331,24 @@
 
   /* ── draw the 3D scene on a canvas ── */
 
+
+  // is the graphics card really doing the work? With hardware acceleration off, the browser imitates it on the processor,
+  // which is slower than drawing on the page directly - then the card paths are not used
+  let HW = null;
+  function hwGL() {
+    if (HW !== null) return HW;
+    try {
+      const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return (HW = false);
+      const ext = gl.getExtension('WEBGL_debug_renderer_info'), name = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+      HW = !/swiftshader|llvmpipe|software|basic render|microsoft basic/i.test(name); g.TOCHEN_GPU = name;
+    } catch (e) { HW = false; }
+    return HW;
+  }
   /* ── parts drawn by the graphics card (WebGL2): every triangle of the part's own file, whole and smooth,
      depth-tested so nothing shows through, at any number of triangles; falls back to the canvas painter ── */
   const PG = { gl: null, failed: false, buf: new WeakMap() };
   function partsGL() {
-    if (PG.failed) return null; if (PG.gl) return PG;
+    if (PG.failed) return null; if (PG.gl) return PG; if (!hwGL()) { PG.failed = true; return null; }
     try {
       const cv = document.createElement('canvas'), gl = cv.getContext('webgl2', { antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: false, alpha: true });
       if (!gl) { PG.failed = true; return null; }
@@ -423,7 +436,7 @@
      to the page, so turning the product costs almost nothing however heavy the file ── */
   const PR = { gl: null, failed: false, buf: new WeakMap() };
   function prodGL() {
-    if (PR.failed) return null; if (PR.gl) return PR;
+    if (PR.failed) return null; if (PR.gl) return PR; if (!hwGL()) { PR.failed = true; return null; }
     try {
       const cv = document.createElement('canvas'), gl = cv.getContext('webgl2', { antialias: false, premultipliedAlpha: true, alpha: true, preserveDrawingBuffer: false });
       if (!gl) { PR.failed = true; return null; }
@@ -666,7 +679,7 @@
       // real depth test, so only what is seen from outside counts - the inside of a hollow file never shows. Lines go
       // where the seen surface turns sharply, where one part of it passes in front of another, and along the outline.
       const T = (fast && opt.stlEdgeLite) || opt.stlEdge || stlT, cv = ctx.canvas, tr = ctx.getTransform();
-      const sc = Math.min(1, Math.sqrt((fast ? 2.5e5 : opt.still ? 7e5 : 1.1e6) / (cv.width * cv.height))), W2 = Math.max(2, Math.round(cv.width * sc)), H2 = Math.max(2, Math.round(cv.height * sc));
+      const sc = Math.min(1, Math.sqrt((fast ? 2.5e5 : opt.moving ? 2.2e5 : opt.still ? 7e5 : 1.1e6) / (cv.width * cv.height))), W2 = Math.max(2, Math.round(cv.width * sc)), H2 = Math.max(2, Math.round(cv.height * sc));
       const Z = new Float32Array(W2 * H2).fill(Infinity), ID = new Int32Array(W2 * H2).fill(-1), NT = T.length / 9, NRM = new Float32Array(NT * 3);
       // unit normals depend only on the mesh: worked out once per mesh and kept
       let N0 = NORMC.get(T);
@@ -715,7 +728,8 @@
       const mark = k => { const i = k * 4; O[i] = 38; O[i + 1] = 37; O[i + 2] = 31; O[i + 3] = 235; };
       for (let y = 1; y < H2 - 1; y++) for (let x = 1; x < W2 - 1; x++) {
         const k = y * W2 + x, t0 = ID[k];
-        for (const d of [1, W2]) {
+        if (t0 < 0 && ID[k + 1] < 0 && ID[k + W2] < 0) continue;   // empty background: nothing to check
+        for (let di = 0; di < 2; di++) { const d = di ? W2 : 1;
           const t1 = ID[k + d];
           if ((t0 < 0) !== (t1 < 0)) { mark(t0 >= 0 ? k : k + d); break; }                                   // the outline
           if (t0 < 0 || t0 === t1) continue;
@@ -861,5 +875,5 @@
     return (thumbCache[key] = html);
   }
   const slowMesh = n => n > 60000 && (GPU.failed || !(typeof WebGL2RenderingContext !== 'undefined'));
-  g.TOCHEN_R3D = { partsGL, slowMesh, PALETTE, xfPt, meshPrim, meshRel, thumbComp, worldPrims, primBounds, facesOf, shellFaces, camera, draw3D, pick3D, thumbSVG, shade };
+  g.TOCHEN_R3D = { hwGL, partsGL, slowMesh, PALETTE, xfPt, meshPrim, meshRel, thumbComp, worldPrims, primBounds, facesOf, shellFaces, camera, draw3D, pick3D, thumbSVG, shade };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -619,6 +619,20 @@
   // many events can ask for a redraw within one frame (mouse moves, wheel): draw once, on the next frame
   function renderViews() { if (UI.rvq) return; UI.rvq = requestAnimationFrame(() => { UI.rvq = 0; renderViewsNow(); }); }
   function renderViewsNow() {
+    const t0 = performance.now(); renderViewsInner(); perfTick(performance.now() - t0);
+  }
+  // a small speed meter (Ctrl+Shift+P): frames per second, drawing time and the graphics card in use - for finding slowness
+  const PERF = { on: false, n: 0, t: 0, ms: [], last: performance.now() };
+  function perfTick(ms) {
+    if (!PERF.on) return; PERF.ms.push(ms); if (PERF.ms.length > 30) PERF.ms.shift(); PERF.n++;
+    const now = performance.now(); if (now - PERF.last < 500) return;
+    const fps = PERF.n * 1000 / (now - PERF.last); PERF.n = 0; PERF.last = now;
+    let el = $('#perfHud'); if (!el) { el = document.createElement('div'); el.id = 'perfHud'; el.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:999;background:#1f3a2b;color:#fff;font:12px/1.5 monospace;padding:8px 10px;border-radius:10px;direction:ltr;max-width:420px'; document.body.appendChild(el); }
+    const avg = PERF.ms.reduce((s, v) => s + v, 0) / PERF.ms.length, mx = Math.max(...PERF.ms);
+    el.textContent = `fps ${fps.toFixed(0)} | draw avg ${avg.toFixed(1)} ms, max ${mx.toFixed(0)} ms | GPU: ${R3.hwGL() ? 'on' : 'OFF'} (${window.TOCHEN_GPU || '?'}) | tris ${STLD && STLD.tris ? STLD.tris.length / 9 : 0} | dpr ${devicePixelRatio}`;
+  }
+  document.addEventListener('keydown', e => { if (e.ctrlKey && e.shiftKey && (e.code === 'KeyP')) { e.preventDefault(); PERF.on = !PERF.on; const el = $('#perfHud'); if (el && !PERF.on) el.remove(); if (PERF.on) renderViews(); } });
+  function renderViewsInner() {
     primCache = null;
     // a new project starts on an empty stage: nothing is drawn until there is a product
     const empty = !STLD && !P.comps.length;
@@ -670,12 +684,21 @@
     const n = STLD.tris.length / 9, t = n <= 14000 ? STLD.tris : STL.decimate(STLD.tris, 200, 14000);
     STLD._lite = { src: STLD.tris, t }; return t;
   }
+  // the view is moving (turned, zoomed, a part carried) - on a computer without graphics acceleration the picture is drawn
+  // lighter while it moves, and in full a moment after it stops
+  function isMoving() {
+    const now = performance.now(), cam = UI.cam3d, k = cam ? [cam.yaw, cam.pitch, cam.dist, cam.tx, cam.ty, cam.tz].map(v => +v.toFixed(3)).join() : '';
+    if (k !== UI.lastCamK || UI.hold) { UI.lastCamK = k; UI.movedAt = now; }
+    const mv = now - (UI.movedAt || 0) < 180;
+    clearTimeout(UI.settleT); if (mv) UI.settleT = setTimeout(() => renderViews(), 220);
+    return mv;
+  }
   function draw3DBox(b, w, h) {
     ensureCam3d();
     const cv = $('canvas', b), dpr = Math.min(2, window.devicePixelRatio || 1);
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     const X3 = viewExtras();
-    const res = R3.draw3D(cv.getContext('2d'), w, h, P, UI.cam3d, { prims: allPrims(), stl: X3 && X3.glass ? null : stlDisp(), stlEdge: STLD && STLD.tris && STLD.tris.length / 9 < 300000 ? STLD.tris : null, stlEdgeLite: liteTris(), glass: X3 && X3.glass, lines: X3 && X3.lines, noShell: !!(P.shell && P.shell.on), sel: UI.sel, hl: UI.hl.concat(UI.hover ? [UI.hover] : [], UI.multi || []), sevMap: sevMap(), dpr, floorZ: 0, noFloor: !!UI.show, fast: false, still: !!UI.show || !R3.slowMesh(STLD && STLD.tris ? STLD.tris.length / 9 : 0) });
+    const res = R3.draw3D(cv.getContext('2d'), w, h, P, UI.cam3d, { prims: allPrims(), stl: X3 && X3.glass ? null : stlDisp(), stlEdge: STLD && STLD.tris && STLD.tris.length / 9 < 300000 ? STLD.tris : null, stlEdgeLite: liteTris(), glass: X3 && X3.glass, lines: X3 && X3.lines, noShell: !!(P.shell && P.shell.on), sel: UI.sel, hl: UI.hl.concat(UI.hover ? [UI.hover] : [], UI.multi || []), sevMap: sevMap(), dpr, floorZ: 0, noFloor: !!UI.show, fast: false, still: !!UI.show || !R3.slowMesh(STLD && STLD.tris ? STLD.tris.length / 9 : 0), moving: !UI.show && !R3.hwGL() && isMoving() });
     b._3d = { vis: res.vis, C: res.C, w, h };
     b._3d.giz = null;
     if (!UI.show) drawFrontMark(cv.getContext('2d'), res.C, dpr);
@@ -1289,7 +1312,7 @@
   let rafPending = false;
   function liveUpdate() {
     if (rafPending) return; rafPending = true;
-    requestAnimationFrame(() => { rafPending = false; analysis = E.analyze(P); renderViews(); renderFeedback(); renderBOM(); renderStatus(); syncPartFields(); syncEnvFields(); });
+    requestAnimationFrame(() => { rafPending = false; if (UI.hold) { renderViews(); renderStatus(); return; } analysis = E.analyze(P); renderViews(); renderFeedback(); renderBOM(); renderStatus(); syncPartFields(); syncEnvFields(); });
   }
 
   // keyboard shortcuts (by key position, so they work with a Hebrew keyboard too)
@@ -4023,11 +4046,11 @@ PROJECT STATE: ${chatContext()}`;
   }
 
   /* ───────── my projects: kept in this browser (IndexedDB, with a localStorage fallback) ───────── */
-  const PST = { db: null, mem: null };
+  const PST = { written: {}, db: null, mem: null };
   function pdbOpen() {
     return new Promise((res, rej) => {
       if (PST.db) return res(PST.db);
-      try { const r = indexedDB.open('tochen', 2); r.onupgradeneeded = () => { const db = r.result; if (!db.objectStoreNames.contains('projects')) db.createObjectStore('projects', { keyPath: 'id' }); if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', { keyPath: 'id' }); }; r.onsuccess = () => res(PST.db = r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); }
+      try { const r = indexedDB.open('tochen', 3); r.onupgradeneeded = () => { const db = r.result; if (!db.objectStoreNames.contains('files')) db.createObjectStore('files', { keyPath: 'key' }); if (!db.objectStoreNames.contains('projects')) db.createObjectStore('projects', { keyPath: 'id' }); if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', { keyPath: 'id' }); }; r.onsuccess = () => res(PST.db = r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); }
     });
   }
   async function pdb(mode, fn, store) {
@@ -4036,6 +4059,7 @@ PROJECT STATE: ${chatContext()}`;
       return await new Promise((res, rej) => { const tx = db.transaction(store || 'projects', mode), st = tx.objectStore(store || 'projects'); const r = fn(st); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); });
     } catch (e) {
       // no IndexedDB here: keep the list in localStorage (projects without the heavy model data if needed)
+      if (store === 'files') throw e;
       if (!PST.mem) { try { PST.mem = JSON.parse(localStorage.getItem('tochen.projects') || '[]'); } catch (e2) { PST.mem = []; } }
       if (store === 'meta') return mode === 'readonly' ? PST.mem.map(r => ({ id: r.id, name: r.name, updated: r.updated, step: r.step, thumb: r.thumb, nParts: r.data ? (r.data.comps || []).length + (r.data.parked || []).length : 0 })) : undefined;
       const fake = { getAll: () => ({ result: PST.mem.slice() }), get: id => ({ result: PST.mem.find(p => p.id === id) }), put: rec => { PST.mem = PST.mem.filter(p => p.id !== rec.id).concat([rec]); return {}; }, delete: id => { PST.mem = PST.mem.filter(p => p.id !== id); return {}; } };
@@ -4052,21 +4076,34 @@ PROJECT STATE: ${chatContext()}`;
     for (const r of full) { try { await pdb('readwrite', st => st.put(metaOf(r)), 'meta'); } catch (e) {} }
     return full.map(metaOf);
   }
-  const projGet = id => pdb('readonly', st => st.get(id));
+  // the heavy model files (the product and each part) live in their own store and are written only when they change,
+  // so the frequent background saves of a project stay small and never hold the page up
+  const fileKey = (id, f) => id + '|' + f;
+  const sig = s => s.length + ':' + s.slice(0, 40) + s.slice(-40);
+  async function projGet(id) {
+    const rec = await pdb('readonly', st => st.get(id)); const d = rec && rec.data; if (!d) return rec;
+    const need = []; if (d.stl && !d.stl.b64) need.push(['stl', d.stl]); (d.comps || []).concat(d.parked || []).forEach(c => { if (c.mesh && !c.mesh.b64) need.push(['part:' + c.uid, c.mesh]); });
+    for (const [f, o] of need) { try { const fr = await pdb('readonly', st => st.get(fileKey(id, f)), 'files'); if (fr && fr.b64) { o.b64 = fr.b64; PST.written[fileKey(id, f)] = sig(fr.b64); } } catch (e) {} }
+    return rec;
+  }
   async function projPut(rec) {
-    const d = rec.data;
-    if (d && ((d.stl && !d.stl.b64) || (d.comps || []).concat(d.parked || []).some(c => c.mesh && !c.mesh.b64))) {
+    const d = rec.data; PST.written = PST.written || {};
+    if (d && !PST.noFiles) {
+      const files = []; if (d.stl && d.stl.b64) { files.push(['stl', d.stl.b64]); d.stl = Object.assign({}, d.stl); delete d.stl.b64; }
+      ['comps', 'parked'].forEach(k => { d[k] = (d[k] || []).map(c => { if (!c.mesh || !c.mesh.b64) return c; files.push(['part:' + c.uid, c.mesh.b64]); const q = Object.assign({}, c, { mesh: Object.assign({}, c.mesh) }); delete q.mesh.b64; return q; }); });
       try {
-        const old = await projGet(rec.id), od = old && old.data;
-        if (od) {
-          if (d.stl && !d.stl.b64 && od.stl && od.stl.b64 && od.stl.name === d.stl.name) d.stl.b64 = od.stl.b64;
-          const om = {}; (od.comps || []).concat(od.parked || []).forEach(c => { if (c.mesh && c.mesh.b64) om[c.uid] = c.mesh.b64; });
-          (d.comps || []).concat(d.parked || []).forEach(c => { if (c.mesh && !c.mesh.b64 && om[c.uid]) c.mesh.b64 = om[c.uid]; });
-        }
-      } catch (e) {}
+        for (const [f, b64] of files) { const k = fileKey(rec.id, f), s = sig(b64); if (PST.written[k] === s) continue; await pdb('readwrite', st => st.put({ key: k, b64 }), 'files'); PST.written[k] = s; }
+      } catch (e) {
+        // no separate store here (older storage): keep the files inside the project as before
+        PST.noFiles = true; files.forEach(([f, b64]) => { if (f === 'stl') d.stl.b64 = b64; else { const uid = f.slice(5); (d.comps || []).concat(d.parked || []).forEach(c => { if (c.uid === uid && c.mesh) c.mesh.b64 = b64; }); } });
+      }
     }
-    await pdb('readwrite', st => st.put(rec)); try { await pdb('readwrite', st => st.put(metaOf(rec)), 'meta'); } catch (e) {} }
-  async function projDel(id) { await pdb('readwrite', st => st.delete(id)); try { await pdb('readwrite', st => st.delete(id), 'meta'); } catch (e) {} }
+    await pdb('readwrite', st => st.put(rec)); try { await pdb('readwrite', st => st.put(metaOf(rec)), 'meta'); } catch (e) {}
+  }
+  async function projDel(id) {
+    await pdb('readwrite', st => st.delete(id)); try { await pdb('readwrite', st => st.delete(id), 'meta'); } catch (e) {}
+    try { await pdb('readwrite', st => st.delete(IDBKeyRange.bound(id + '|', id + '|\uffff')), 'files'); } catch (e) {}
+  }
   const hasContent = () => !!(P.stl || (P.desc || '').trim() || P.comps.length || P.parked.length || (P.name || '').trim());
   // the project's picture: the product itself, transparent, with its coloured parts inside
   function productThumb() {
@@ -4115,7 +4152,6 @@ PROJECT STATE: ${chatContext()}`;
       if (!hasContent() || UI.hold || UI.show) { saveProjectSoon(); return; }
       if (!P.id) P.id = 'p' + Date.now().toString(36);
       // the project picture is redrawn at most every 20 seconds (and always when leaving the project)
-      if (!UI.thumbAt || Date.now() - UI.thumbAt > 20000) { const th = snapThumb(); if (th) UI.thumb = th; UI.thumbAt = Date.now(); }
       let data; try { data = structuredClone(P); } catch (e) { data = JSON.parse(JSON.stringify(P)); }
       projPut({ id: P.id, name: P.name || '', updated: Date.now(), step: UI.stepNow || 0, thumb: UI.thumb || null, thumbV: 3, data }).catch(() => {});
       try { localStorage.setItem('tochen.current', P.id); } catch (e) {}
