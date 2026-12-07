@@ -9137,9 +9137,9 @@ Write every text field in ${lang === 'he' ? 'Hebrew' : 'English'} only, in a pro
   }
   function renderPartsAdd() {
     const host = $('#partsAdd'); if (!host) return;
-    const f = UI.pf || (UI.pf = { tab: 'file' });
-    host.innerHTML = `<p class="lead">${T2('יש להוסיף כל רכיב שייכלל במוצר - כקובץ תלת-ממד, כתמונה ומפרט טכני, או לפי מידות. מתמונה ומפרט נבנה מודל מפושט בצורת הרכיב.', 'Add every part the product will contain - as a 3D file, as a picture and datasheet, or by dimensions. From a picture and datasheet a simplified model of the part’s shape is built.')}</p>
-      <div class="seg pills addtabs"><button data-ptab="file" class="${f.tab === 'file' ? 'on' : ''}">${T2('קובץ STL / 3MF', 'STL / 3MF file')}</button><button data-ptab="spec" class="${f.tab === 'spec' ? 'on' : ''}">${T2('תמונה ומפרט', 'Picture and datasheet')}</button><button data-ptab="dims" class="${f.tab === 'dims' ? 'on' : ''}">${T2('מידות', 'Dimensions')}</button></div>
+    const f = UI.pf || (UI.pf = { tab: 'file' }); if (f.tab === 'spec') f.tab = 'file';
+    host.innerHTML = `<p class="lead">${T2('יש להוסיף כל רכיב שייכלל במוצר - כקובץ תלת-ממד או לפי מידות.', 'Add every part the product will contain - as a 3D file or by dimensions.')}</p>
+      <div class="seg pills addtabs"><button data-ptab="file" class="${f.tab === 'file' ? 'on' : ''}">${T2('קובץ STL / 3MF', 'STL / 3MF file')}</button><button data-ptab="dims" class="${f.tab === 'dims' ? 'on' : ''}">${T2('מידות', 'Dimensions')}</button></div>
       <div id="addSpec" ${f.tab === 'spec' ? '' : 'hidden'}>
         <div class="field"><label>${T2('קישור לדף הרכיב', 'Link to the part page')} <span class="opt">${T2('לא חובה', 'optional')}</span></label><input id="psLink" type="url" placeholder="https://…" value="${esc(f.link || '')}"></div>
         <div class="field"><label>${T2('תמונת הרכיב', 'Picture of the part')} <span class="opt">${T2('מומלץ - לצורה מדויקת', 'recommended - for an accurate shape')}</span></label><label class="drop small"><input type="file" id="psImg" accept="image/*" multiple hidden><span class="drop-txt">${f.imgs && f.imgs.length ? `🖼 ${f.imgs.length} ${T2('תמונות', 'pictures')}` : T2('תמונה או צילום מסך של הרכיב', 'A picture or screenshot of the part')}</span></label></div>
