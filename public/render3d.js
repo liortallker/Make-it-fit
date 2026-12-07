@@ -417,6 +417,113 @@
     for (let i = P2.length - 1; i >= 0; i--) { const p = P2[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
     return lo.slice(0, -1).concat(up.slice(0, -1));
   }
+
+  /* ── the product drawn entirely on the graphics card: pass 1 keeps, per pixel, the seen surface's direction and depth;
+     pass 2 turns them into the picture - the light glass tint, the fine edges and the bold outer contour - with no read-back
+     to the page, so turning the product costs almost nothing however heavy the file ── */
+  const PR = { gl: null, failed: false, buf: new WeakMap() };
+  function prodGL() {
+    if (PR.failed) return null; if (PR.gl) return PR;
+    try {
+      const cv = document.createElement('canvas'), gl = cv.getContext('webgl2', { antialias: false, premultipliedAlpha: true, alpha: true, preserveDrawingBuffer: false });
+      if (!gl) { PR.failed = true; return null; }
+      const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+      const prog = (vs, fs, attrs) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); attrs.forEach((a, i) => gl.bindAttribLocation(p, i, a)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; };
+      const p1 = prog(`#version 300 es
+        in vec3 p; uniform vec3 P, F, R, U; uniform vec4 K; uniform vec2 Zr; out vec3 wp; out float zc;
+        void main() { vec3 v = p - P; float z = max(dot(v, F), 0.5); wp = p; zc = z;
+          float x = (K.y + K.x * dot(v, R) / z) / (K.y * 2.0) * 2.0 - 1.0, y = 1.0 - (K.w - K.x * dot(v, U) / z) / (K.w * 2.0) * 2.0;
+          float d = clamp((z - Zr.x) / (Zr.y - Zr.x), 0.0, 1.0) * 2.0 - 1.0; gl_Position = vec4(x * z, y * z, d * z, z); }`, `#version 300 es
+        precision highp float; in vec3 wp; in float zc; uniform vec3 P; uniform vec2 Zr;
+        layout(location = 0) out vec4 o0; layout(location = 1) out vec4 o1;
+        void main() { vec3 n = normalize(cross(dFdx(wp), dFdy(wp))); if (dot(n, P - wp) < 0.0) n = -n;
+          o0 = vec4(n * 0.5 + 0.5, 1.0);
+          float d = clamp((zc - Zr.x) / (Zr.y - Zr.x), 0.0, 1.0) * 16777215.0; float a = floor(d / 65536.0), b = floor((d - a * 65536.0) / 256.0), e = floor(d - a * 65536.0 - b * 256.0);
+          o1 = vec4(a, b, e, 255.0) / 255.0; }`, ['p']);
+      const p2 = prog(`#version 300 es
+        in vec2 q; void main() { gl_Position = vec4(q, 0.0, 1.0); }`, `#version 300 es
+        precision highp float; uniform sampler2D tN, tD; uniform vec2 px; uniform float lw, rr, zj, span; out vec4 o;
+        bool cov(vec2 c) { return texture(tN, c).a > 0.5; }
+        float dep(vec2 c) { vec4 v = texture(tD, c) * 255.0; return (v.r * 65536.0 + v.g * 256.0 + v.b) * span; }
+        vec3 nrm(vec2 c) { return texture(tN, c).rgb * 2.0 - 1.0; }
+        void main() {
+          vec2 uv = gl_FragCoord.xy * px;
+          if (cov(uv)) {
+            vec4 tint = vec4(vec3(251.0, 250.0, 246.0) / 255.0, 1.0) * 0.45; float line = 0.0;
+            vec3 n0 = nrm(uv); float z0 = dep(uv);
+            for (int i = 0; i < 4; i++) {
+              vec2 d = (i == 0 ? vec2(1.0, 0.0) : i == 1 ? vec2(0.0, 1.0) : i == 2 ? vec2(-1.0, 0.0) : vec2(0.0, -1.0)) * lw * px;
+              if (!cov(uv + d)) { line = 1.0; break; }
+              if (dot(n0, nrm(uv + d)) < 0.8) { line = max(line, 0.9); }
+              if (cov(uv - d)) { float a = dep(uv + d) - z0, b = z0 - dep(uv - d); if (abs(a - b) > zj && abs(a) > zj && a > 0.0) line = max(line, 0.9); }
+            }
+            vec4 lc = vec4(38.0 / 255.0, 37.0 / 255.0, 31.0 / 255.0, 1.0) * (0.92 * line);
+            o = lc + tint * (1.0 - lc.a);
+          } else {
+            // the bold contour: the nearest covered pixel within reach, looked for along 16 directions at 3 distances
+            float best = 99.0;
+            for (int s = 1; s <= 3; s++) { float d = rr * float(s) / 3.0; if (d >= best) break;
+              for (int k = 0; k < 16; k++) { float an = float(k) * 0.3926991; if (cov(uv + vec2(cos(an), sin(an)) * d * px)) { best = d; break; } } }
+            if (best > 50.0) discard;
+            float a = clamp(rr + 0.5 - best + rr / 3.0 - 0.5, 0.0, 1.0) * 0.95; o = vec4(vec3(30.0, 29.0, 24.0) / 255.0 * a, a);
+          }
+        }`, ['q']);
+      const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+      const U1 = {}, U2 = {}; ['P', 'F', 'R', 'U', 'K', 'Zr'].forEach(n => { U1[n] = gl.getUniformLocation(p1, n); }); ['tN', 'tD', 'px', 'lw', 'rr', 'zj', 'span'].forEach(n => { U2[n] = gl.getUniformLocation(p2, n); });
+      Object.assign(PR, { gl, cv, p1, p2, U1, U2, quad });
+      cv.addEventListener('webglcontextlost', () => { PR.failed = true; });
+      return PR;
+    } catch (e) { PR.failed = true; console.warn('product GL off:', e.message); return null; }
+  }
+  function drawProductGL(T, C, w, h, W, H, dpr) {
+    const G = prodGL(); if (!G) return null; const gl = G.gl;
+    try {
+      if (G.cv.width !== W || G.cv.height !== H) { G.cv.width = W; G.cv.height = H; }
+      if (G.W !== W || G.H !== H) {
+        if (G.fb) { gl.deleteFramebuffer(G.fb); G.tx.forEach(t => gl.deleteTexture(t)); gl.deleteRenderbuffer(G.rb); }
+        const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+        G.tx = [0, 1].map(a => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, W, H); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + a, gl.TEXTURE_2D, t, 0); return t; });
+        const rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, W, H); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
+        gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+        if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('fb');
+        Object.assign(G, { fb, rb, W, H });
+      }
+      let B = G.buf.get(T);
+      if (!B) {
+        const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, T instanceof Float32Array ? T : new Float32Array(T), gl.STATIC_DRAW);
+        const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+        for (let q = 0; q < T.length; q += 3) for (let a = 0; a < 3; a++) { const v = T[q + a]; if (v < mn[a]) mn[a] = v; if (v > mx[a]) mx[a] = v; }
+        B = { vb, mn, mx }; G.buf.set(T, B);
+      }
+      let zn = Infinity, zf = -Infinity;
+      for (let a = 0; a < 8; a++) { const x = (a & 1 ? B.mx : B.mn)[0], y = (a & 2 ? B.mx : B.mn)[1], z = (a & 4 ? B.mx : B.mn)[2]; const d = (x - C.pos.x) * C.f.x + (y - C.pos.y) * C.f.y + (z - C.pos.z) * C.f.z; zn = Math.min(zn, d); zf = Math.max(zf, d); }
+      zn = Math.max(0.5, zn - 1); zf = Math.max(zn + 1, zf + 1);
+      // pass 1: the seen surface
+      gl.bindFramebuffer(gl.FRAMEBUFFER, G.fb); gl.viewport(0, 0, W, H);
+      gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, 0]); gl.clearBufferfv(gl.COLOR, 1, [0, 0, 0, 0]); gl.clearBufferfi(gl.DEPTH_STENCIL, 0, 1, 0);
+      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.disable(gl.CULL_FACE); gl.useProgram(G.p1);
+      const U = G.U1; gl.uniform3f(U.P, C.pos.x, C.pos.y, C.pos.z); gl.uniform3f(U.F, C.f.x, C.f.y, C.f.z); gl.uniform3f(U.R, C.r.x, C.r.y, C.r.z); gl.uniform3f(U.U, C.u.x, C.u.y, C.u.z);
+      gl.uniform4f(U.K, C.foc, w / 2, 0, h / 2); gl.uniform2f(U.Zr, zn, zf);
+      gl.bindBuffer(gl.ARRAY_BUFFER, B.vb); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, T.length / 3);
+      // pass 2: the picture
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.disable(gl.DEPTH_TEST);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.useProgram(G.p2);
+      { // only the part of the screen where the product (and its contour) is
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (let a = 0; a < 8; a++) { const q = C.proj({ x: (a & 1 ? B.mx : B.mn)[0], y: (a & 2 ? B.mx : B.mn)[1], z: (a & 4 ? B.mx : B.mn)[2] }); x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }
+        const k = W / w, m = 12 * k; const sx = Math.max(0, Math.floor(x0 * k - m)), sy = Math.max(0, Math.floor(H - y1 * k - m)), sw = Math.min(W, Math.ceil(x1 * k + m)) - sx, sh = Math.min(H, Math.ceil(H - y0 * k + m)) - sy;
+        if (sw > 0 && sh > 0) { gl.enable(gl.SCISSOR_TEST); gl.scissor(sx, sy, sw, sh); }
+      }
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.tx[0]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, G.tx[1]);
+      const V = G.U2; gl.uniform1i(V.tN, 0); gl.uniform1i(V.tD, 1); gl.uniform2f(V.px, 1 / W, 1 / H);
+      gl.uniform1f(V.lw, Math.max(1, Math.round(dpr * 0.75))); gl.uniform1f(V.rr, Math.min(8, 2.6 * dpr)); gl.uniform1f(V.span, (zf - zn) / 16777215);
+      gl.uniform1f(V.zj, Math.max(1, (zf - zn) * 0.04));
+      gl.bindBuffer(gl.ARRAY_BUFFER, G.quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disable(gl.SCISSOR_TEST);
+      return G.cv;
+    } catch (e) { PR.failed = true; console.warn('product GL off:', e.message); return null; }
+  }
   function draw3D(ctx, w, h, P, cam, opt) {
     const C = camera(cam, w, h);
     const dpr = opt.dpr || 1;
@@ -508,6 +615,10 @@
     // front shell: soft glass + outlines
     if (stlT && stlHit && STLC.front) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(STLC.front, 0, 0); ctx.restore(); }
     if (stlT && stlFront) {
+      // on the graphics card when it can: the whole product picture in two passes, nothing read back
+      const glc = !opt.noGL ? drawProductGL(opt.stlEdge || stlT, C, w, h, ctx.canvas.width, ctx.canvas.height, ctx.getTransform().a) : null;
+      if (glc) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(glc, 0, 0); ctx.restore(); STLC.front = null; STLC.key = null; }
+      else {
       const fc = document.createElement('canvas'); fc.width = ctx.canvas.width; fc.height = ctx.canvas.height; const fx = fc.getContext('2d'); fx.setTransform(ctx.getTransform());
       // The product is drawn from a silhouette computed here, pixel by pixel (a software depth buffer), not from the
       // browser's triangle fill: on graphics-card rendering, thousands of thin triangles leave hairline gaps that show as streaks.
@@ -523,6 +634,7 @@
       if (!moving) STLC.full = true; STLC.mask = mk;
       STLC.front = fc;
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(fc, 0, 0); ctx.restore();
+      }
     }
     // the product drawn like a wireframe box: a clean outer outline (from its screen silhouette), plus only its sharp edges
     function quickOutline(ctx) {
