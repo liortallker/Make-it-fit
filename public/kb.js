@@ -91,10 +91,10 @@
       cg: 'grip', cgWhy: T('הסוללה בבסיס הידית מאזנת את המנוע שבקנה - המשקל נופל על כף היד.', 'The battery at the base of the handle balances the motor in the barrel - the weight falls into the palm.'),
       needs: [T('המנוע לאורך הקנה, פתחי אוורור סביבו.', 'Motor along the barrel, vents around it.'), T('הדק (מתג) בחזית הידית.', 'Trigger switch at the front of the handle.'), T('סוללה בבסיס הידית.', 'Battery at the base of the handle.')],
       expect: ['motor', 'switch', 'batcyl', 'pcb'] },
-    speaker: { he: 'רמקול נייד', en: 'Portable speaker', kw: ['רמקול', 'speaker', 'boombox'], use: 'desk',
-      cg: 'low', cgWhy: T('רמקול עומד צריך להיות יציב ולא לרעוד - הכבד (סוללה) למטה.', 'A standing speaker must be steady and not shake - the heavy part (battery) low.'),
-      needs: [T('הדרייבר צמוד לדופן עם רשת.', 'The driver against the wall behind a grille.'), T('נפח אוויר סגור מאחורי הדרייבר משפיע על הבס - לא למלא אותו ברכיבים.', 'The air volume behind the driver shapes the bass - do not fill it with parts.'), T('שקעים וכפתורים מאחור או למעלה.', 'Sockets and buttons at the back or top.')],
-      expect: ['speaker', 'pcb', 'batcyl', 'usbc', 'button'] },
+    speaker: { he: 'רמקול נייד', en: 'Portable speaker', kw: ['רמקול', 'speaker', 'boombox'], use: 'desk', base: true,
+      cg: 'low', cgWhy: T('רמקול שעומד על שולחן צריך מרכז כובד נמוך - הסוללות, החלק הכבד, בתחתית, והוא לא רועד ולא נופל.', 'A speaker standing on a table needs a low centre of gravity - the batteries, its heaviest part, at the bottom, so it does not shake or tip.'),
+      needs: [T('הדרייבר בחלק העליון ופניו כלפי מעלה - הצליל מתפזר לכל הכיוונים.', 'The driver at the top, facing up - the sound spreads in every direction.'), T('הכרטיס באמצע הגובה, מעל הסוללות.', 'The board at mid-height, above the batteries.'), T('שקע ה-USB-C על הכרטיס, צמוד לדופן שממנה מתחבר הכבל.', 'The USB-C socket on the board, against the wall the cable plugs in through.'), T('הסוללות שוכבות בתחתית - מרכז כובד נמוך ויציב.', 'The batteries lie at the bottom - a low, steady centre of gravity.')],
+      expect: ['speaker', 'pcb', 'batcyl', 'usbc'] },
     kettle: { he: 'קומקום / מכשיר חימום', en: 'Kettle / heating appliance', kw: ['קומקום', 'kettle', 'מחמם', 'heater', 'טוסטר', 'toaster'], use: 'desk',
       cg: 'low', cgWhy: T('מכשיר חם צריך לעמוד יציב - כבד למטה.', 'A hot appliance must stand steady - heavy part low.'),
       needs: [T('גוף החימום בבסיס.', 'The element in the base.'), T('האלקטרוניקה והמתג רחוקים מהחום ומבודדים ממנו.', 'Electronics and switch far from and shielded from the heat.')],
@@ -119,6 +119,16 @@
   };
 
   const PLANS = {
+    // a portable speaker standing on a table: batteries low, the board above them, the charging socket on the board at the
+    // wall the cable enters, the driver at the top facing up
+    speaker: {
+      batcyl: { zone: 'main', t: 0.5, push: 'down', orient: 'lying', seq: 1, why: T('בתחתית, שוכבות - החלק הכבד נמוך, והרמקול יציב על השולחן.', 'At the bottom, lying down - the heaviest part low, so the speaker stands steady on the table.') },
+      pouch: { zone: 'main', t: 0.5, push: 'down', orient: 'flat', seq: 1, why: T('בתחתית, שטוחה - החלק הכבד נמוך, והרמקול יציב על השולחן.', 'At the bottom, flat - the heaviest part low, so the speaker stands steady on the table.') },
+      pcb: { zone: 'main', t: 0.5, push: 'front', above: ['batcyl', 'pouch'], orient: 'flat', seq: 2, why: T('באמצע הגובה, מעל הסוללות, קרוב לפאת הטעינה - חיווט קצר לכל הרכיבים, והשקע שעליו מגיע לדופן.', 'At mid-height above the batteries, near the charging face - short wiring to every part, and the socket on it reaches the wall.') },
+      usbc: { zone: 'main', t: 0.5, push: 'front', on: 'pcb', orient: 'toWall', seq: 3, why: T('על הכרטיס, בקצה שמול פאת הטעינה וצמוד לדופן - הכבל נכנס ישר אל השקע.', 'On the board, at the edge facing the charging face and against the wall - the cable goes straight into the socket.') },
+      port: { zone: 'main', t: 0.5, push: 'front', on: 'pcb', orient: 'toWall', seq: 3, why: T('על הכרטיס, צמוד לדופן שממנה מתחבר הכבל.', 'On the board, against the wall the cable plugs in through.') },
+      speaker: { zone: 'main', t: 0.5, push: 'up', orient: 'faceUp', seq: 4, why: T('בחלק העליון, הפנים כלפי מעלה - הצליל מתפזר לכל הכיוונים, ויש לו נפח אוויר מתחתיו.', 'At the top, facing up - the sound spreads in every direction, with an air volume below it.') }
+    },
     hairdryer: {
       fan: { zone: 'main', t: 0.1, dyn: 'fan', orient: 'axis', why: T('בגב הראש, ליד פתחי הכניסה - שואב אוויר ודוחף אותו קדימה.', 'At the back of the head, by the inlet - it draws air in and pushes it forward.') },
       motor: { zone: 'main', t: 0.27, dyn: 'motor', orient: 'axis', why: T('מעל הידית - החלק הכבד, כך שהמייבש מאוזן ביד.', 'Above the handle - the heaviest part, so the dryer balances in the hand.') },
@@ -180,7 +190,8 @@
     drill: { front: T('ראש המקדחה (הצ׳אק)', 'the chuck end'), rear: T('הגב של הקנה', 'the back of the barrel') },
     mouse: { front: T('קצה הלחצנים', 'the button end'), rear: T('קצה כף היד', 'the palm end') },
     remote: { front: T('קצה המשדר', 'the emitter end'), rear: T('הקצה האחורי', 'the rear end') },
-    toothbrush: { front: T('ראש המברשת', 'the brush head'), rear: T('בסיס הידית', 'the handle base') }
+    toothbrush: { front: T('ראש המברשת', 'the brush head'), rear: T('בסיס הידית', 'the handle base') },
+    speaker: { front: T('נקודת החיבור לכבל הטעינה', 'the charging-cable port'), rear: T('הצד שמולה', 'the opposite side'), port: true }
   };
   // what an engineer will check with the designer, per product type
   const CHECKS = {

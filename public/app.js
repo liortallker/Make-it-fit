@@ -67,7 +67,7 @@
       spec: 'נתונים', weight: 'משקל', power: 'צריכה', heat: 'חום', antenna: 'אנטנה', yes: 'כן', volt: 'מתח',
       typicalNote: 'מידות לפי נתוני יצרן טיפוסיים.', apxNote: 'מידות משתנות בין יצרנים - בדקי מול הדגם המדויק.',
       alts: 'חלופות', altsNone: 'אין חלופות במאגר לרכיב הזה.', swap: 'החלפה', noFit: 'לא ייכנס', swapped: 'הוחלף ל: ',
-      reportTitle: 'סיכום התהליך', copyText: 'העתקת טקסט', print: 'הדפסה / PDF',
+      reportTitle: 'סיכום תהליך העבודה', copyText: 'העתקת טקסט', print: 'הדפסה / PDF',
       rDate: 'תאריך', rMode: 'מקור הניתוח', modeAI: 'ניתוח AI + חוקי תכן', modeOff: 'בחירה לפי תפקוד וגודל + חוקי תכן',
       rProduct: 'המוצר', rViews: 'היטלים', rBom: 'רשימת רכיבים', rIssues: 'משוב על הסידור', rCons: 'שיקולים', rQs: 'שאלות טכניות', rNotes: 'הערות',
       thPart: 'רכיב', thDims: 'מידות (mm)', thPos: 'מיקום', thW: 'משקל', thWhy: 'למה',
@@ -88,8 +88,8 @@
       recsTitle: 'רכיבים מומלצים למוצר', recsHint: 'סמני את מה שמתאים לך והוסיפי למוצר. אפשר גם להוסיף רכיבים מהספרייה.', addSel: 'הוספת הנבחרים למוצר', addOne: 'הוספה', alreadyIn: 'כבר במוצר', recsDone: 'הרכיבים נוספו ומוקמו בתוך המוצר', recsReady: 'הנה ההמלצות שלי - בחרי מה להוסיף.',
       cShape: 'צורה', acGroup: 'קבוצה', acCustom: 'לא מה שחיפשת? הוסיפי "%s" כרכיב מותאם', acNone: 'לא נמצא במאגר', acHint: 'הקלידי שם של רכיב - אציע את האפשרויות שבמאגר',
       shapes: { block: 'קופסה', board: 'כרטיס אלקטרוני', cell: 'גליל (סוללה / מוט)', pouch: 'סוללה שטוחה', display: 'מסך', speaker: 'רמקול', motor: 'מנוע', tact: 'כפתור', fan: 'מאוורר', disc: 'דיסק / מגנט', led: 'נורית', pump: 'משאבה' },
-      x3d: 'קבצי תלת-ממד', xStlAll: 'STL - מעטפת המוצר והרכיבים', xStlAllD: 'מעטפת חלולה בעובי הדופן שנקבע, וכל הרכיבים במקומם', xStlParts: 'STL - רכיבים', xStlPartsD: 'כל הרכיבים במיקום שלהם, בקובץ אחד', xStlEach: 'STL - כל רכיב בנפרד', xStlEachD: 'קובץ נפרד לכל רכיב, במיקום שלו במוצר. כל הקבצים יחד ב-ZIP, או רכיב בודד מהרשימה.', xStlBody: 'STL - המוצר בעובי הדופן', xStlBodyD: 'המוצר חלול בעובי הדופן שנקבע, בלי הרכיבים',
-      xDoc: 'מסמכים', xPersonal: 'מה למדתי', xPersonalD: 'סיכום קצר של מה שחשוב לדעת', xReport: 'סיכום התהליך', xReportD: 'המוצר, מרכז הכובד, ההיטלים, הרכיבים ומה למדתי', xHtml: 'שמירת הדו״ח כקובץ', xHtmlD: 'קובץ HTML שנפתח בכל דפדפן', xProjectD: 'קובץ פרויקט לפתיחה מחדש בכלי',
+      x3d: 'קבצי תלת-ממד', xStlAll: 'STL - המוצר עם הרכיבים', xStlAllD: 'המוצר חלול בעובי הדופן שנקבע, וכל הרכיבים במקומם לפי הסידור שנבחר - בקובץ אחד', xStlParts: 'STL - רכיבים', xStlPartsD: 'כל הרכיבים במיקום שלהם, בקובץ אחד', xStlEach: 'STL - כל רכיב בנפרד', xStlEachD: 'קובץ נפרד לכל רכיב, במיקום שלו במוצר. כל הקבצים יחד ב-ZIP, או רכיב בודד מהרשימה.', xStlBody: 'STL - המוצר בלבד', xStlBodyD: 'המוצר חלול בעובי הדופן שנקבע, בלי הרכיבים',
+      xDoc: 'מסמכים', xPersonal: 'מה למדתי', xPersonalD: 'סיכום קצר של מה שחשוב לדעת', xReport: 'סיכום תהליך העבודה', xReportD: '', xHtml: 'שמירת הדו״ח כקובץ', xHtmlD: 'קובץ HTML שנפתח בכל דפדפן', xProjectD: 'קובץ פרויקט לפתיחה מחדש בכלי',
       xShare: 'שיתוף', sMail: 'מייל', sNative: 'שיתוף…', sCopy: 'העתקת סיכום', shareNote: 'וואטסאפ ומייל שולחים סיכום טקסט. כדי לצרף קבצים (STL / דו״ח) - שמרי אותם וצרפי, או השתמשי ב"שיתוף…" במכשיר שתומך בזה.',
       editHint: 'אפשר לערוך את הטקסט ישירות', downloaded: 'הקובץ נשמר: ', shareSubj: 'תכן פנימי ראשוני: ', noParts2: 'אין עדיין רכיבים במוצר', nativeNo: 'המכשיר לא תומך בשיתוף ישיר - הקובץ נשמר, צרפי אותו ידנית.'
     },
@@ -172,8 +172,8 @@
       recsTitle: 'Suggested parts', recsHint: 'Tick what fits and add it to the product. You can also add parts from the library.', addSel: 'Add selected to product', addOne: 'Add', alreadyIn: 'Already in', recsDone: 'Parts added and placed inside the product', recsReady: 'Here are my suggestions - choose what to add.',
       cShape: 'Shape', acGroup: 'Group', acCustom: 'Not it? Add "%s" as a custom part', acNone: 'Not in the library', acHint: 'Type a part name - I will suggest matching parts',
       shapes: { block: 'Box', board: 'Circuit board', cell: 'Cylinder (battery / rod)', pouch: 'Flat battery', display: 'Display', speaker: 'Speaker', motor: 'Motor', tact: 'Button', fan: 'Fan', disc: 'Disc / magnet', led: 'LED', pump: 'Pump' },
-      x3d: '3D files', xStlAll: 'STL - product shell and parts', xStlAllD: 'A hollow shell at the chosen wall thickness, with every part in place', xStlParts: 'STL - parts', xStlPartsD: 'All parts in place, in one file', xStlEach: 'STL - each part separately', xStlEachD: 'One file per part, in its place in the product. All files in a ZIP, or a single part from the list.', xStlBody: 'STL - the product at wall thickness', xStlBodyD: 'The product hollowed to the chosen wall thickness, without the parts',
-      xDoc: 'Documents', xPersonal: 'What I learned', xPersonalD: 'A short summary of what matters', xReport: 'Process summary', xReportD: 'The product, centre of gravity, projections, parts and what I learned', xHtml: 'Save report as file', xHtmlD: 'HTML file that opens in any browser', xProjectD: 'Project file to reopen in the tool',
+      x3d: '3D files', xStlAll: 'STL - the product with its parts', xStlAllD: 'The product hollowed to the chosen wall thickness, with every part in place as arranged - one file', xStlParts: 'STL - parts', xStlPartsD: 'All parts in place, in one file', xStlEach: 'STL - each part separately', xStlEachD: 'One file per part, in its place in the product. All files in a ZIP, or a single part from the list.', xStlBody: 'STL - the product only', xStlBodyD: 'The product hollowed to the chosen wall thickness, without the parts',
+      xDoc: 'Documents', xPersonal: 'What I learned', xPersonalD: 'A short summary of what matters', xReport: 'Work process summary', xReportD: '', xHtml: 'Save report as file', xHtmlD: 'HTML file that opens in any browser', xProjectD: 'Project file to reopen in the tool',
       xShare: 'Share', sMail: 'Email', sNative: 'Share…', sCopy: 'Copy summary', shareNote: 'WhatsApp and email send a text summary. To attach files (STL / report), save them and attach, or use "Share…" on devices that support it.',
       editHint: 'You can edit the text directly', downloaded: 'Saved: ', shareSubj: 'First-pass internal layout: ', noParts2: 'No parts in the product yet', nativeNo: 'This device cannot share files directly - the file was saved, attach it manually.'
     }
@@ -397,7 +397,7 @@
     const out = [], shOn = P.shell && P.shell.on;
     const shr = shOn ? getShell() : null;
     if (!shOn || P.shell.show.parts) P.comps.forEach(c => {
-      const flip = !!c.face && outSign(c) < 0; let ps = R3.worldPrims(c, flip);
+      const flip = !!c.face && !c.portAt && outSign(c) < 0; let ps = R3.worldPrims(c, flip);
       if (shr) {
         // parts held by a hidden body are hidden with it, and lifted with it in the exploded view
         const bd = shr.partBody[c.uid] || 'base', sh = P.shell.show;
@@ -665,6 +665,17 @@
   // the product's front end (e.g. the air outlet), so the layout notes have a clear direction
   function drawFrontMark(ctx, C, dpr) {
     const Z = UI.stepNow >= 1 ? productZones() : null; if (!Z) return; if (!P.profile || !P.profile.front) return; const FR = FRONT_OF() || { front: { he: 'חזית', en: 'Front' } };
+    const pq = FR.port ? portNow() : null;
+    if (FR.port) {
+      if (!pq) return;
+      const s = C.proj(pq), e2 = C.proj({ x: pq.x + pq.nx * 22, y: pq.y + pq.ny * 22, z: pq.z + pq.nz * 22 });
+      ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.strokeStyle = '#2a5bd7'; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(s[0], s[1]); ctx.lineTo(e2[0], e2[1]); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s[0], s[1], 7, 0, 7); ctx.fill(); ctx.fillStyle = '#2a5bd7'; ctx.beginPath(); ctx.arc(s[0], s[1], 4.5, 0, 7); ctx.fill();
+      const txt = T2('חיבור לכבל', 'Cable port'); ctx.font = '600 12px Heebo, Arial, sans-serif'; const tw = ctx.measureText(txt).width, tx = e2[0] + (e2[0] < s[0] ? -tw - 6 : 6), ty = e2[1] + 4;
+      ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fillRect(tx - 4, ty - 13, tw + 8, 18); ctx.fillStyle = '#2a5bd7'; ctx.fillText(txt, tx, ty);
+      ctx.restore(); return;
+    }
     const p0 = Object.assign({}, Z.ctr), p1 = Object.assign({}, Z.ctr); p0[Z.ax] = Z.sign > 0 ? Z.hi - (Z.hi - Z.lo) * 0.15 : Z.lo + (Z.hi - Z.lo) * 0.15; p1[Z.ax] = Z.sign > 0 ? Z.hi + 18 : Z.lo - 18;
     const a = C.proj(p0), b = C.proj(p1);
     ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -678,6 +689,12 @@
     ctx.restore();
   }
   // a lighter copy of the product mesh for drawing it while it moves: same shape, far fewer triangles
+  function spinTris() {
+    if (!STLD || !STLD.tris) return null;
+    if (STLD._spin && STLD._spin.src === STLD.tris) return STLD._spin.t;
+    const n = STLD.tris.length / 9, t = n <= 90000 ? STLD.tris : STL.decimate(STLD.tris, 420, 90000);
+    STLD._spin = { src: STLD.tris, t }; return t;
+  }
   function liteTris() {
     if (!STLD || !STLD.tris) return null;
     if (STLD._lite && STLD._lite.src === STLD.tris) return STLD._lite.t;
@@ -698,7 +715,7 @@
     const cv = $('canvas', b), dpr = Math.min(2, window.devicePixelRatio || 1);
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     const X3 = viewExtras();
-    const res = R3.draw3D(cv.getContext('2d'), w, h, P, UI.cam3d, { prims: allPrims(), stl: X3 && X3.glass ? null : stlDisp(), stlEdge: STLD && STLD.tris && STLD.tris.length / 9 < 300000 ? STLD.tris : null, stlEdgeLite: liteTris(), glass: X3 && X3.glass, lines: X3 && X3.lines, noShell: !!(P.shell && P.shell.on), sel: UI.sel, hl: UI.hl.concat(UI.hover ? [UI.hover] : [], UI.multi || []), sevMap: sevMap(), dpr, floorZ: 0, noFloor: !!UI.show, fast: false, still: !!UI.show || !R3.slowMesh(STLD && STLD.tris ? STLD.tris.length / 9 : 0), moving: !UI.show && !R3.hwGL() && isMoving() });
+    const res = R3.draw3D(cv.getContext('2d'), w, h, P, UI.cam3d, { prims: allPrims(), stl: X3 && X3.glass ? null : stlDisp(), stlFull: STLD && STLD.tris ? STLD.tris : null, stlEdge: STLD && STLD.tris && STLD.tris.length / 9 < 300000 ? STLD.tris : null, stlEdgeLite: liteTris(), stlSpin: UI.show && UI.show.spin ? spinTris() : null, glass: X3 && X3.glass, lines: X3 && X3.lines, noShell: !!(P.shell && P.shell.on), sel: UI.sel, hl: UI.hl.concat(UI.hover ? [UI.hover] : [], UI.multi || []), sevMap: sevMap(), dpr, floorZ: 0, noFloor: !!UI.show, fast: false, still: !UI.show ? !R3.slowMesh(STLD && STLD.tris ? STLD.tris.length / 9 : 0) : !UI.show.spin && (R3.hwGL() || !isMoving()), spin: !!(UI.show && UI.show.spin), moving: !R3.hwGL() && !(UI.show && UI.show.spin) && isMoving() });
     b._3d = { vis: res.vis, C: res.C, w, h };
     b._3d.giz = null;
     if (!UI.show) drawFrontMark(cv.getContext('2d'), res.C, dpr);
@@ -722,7 +739,20 @@
         <div class="dq-t">${ok ? `✓ <b>${esc(fname[0].toUpperCase() + fname.slice(1))}</b>: ${esc(frontSideText(Z))}<small>${T2('סומן על ידך - מוצג בחץ הכחול בתלת-ממד.', 'Marked by you - shown by the blue arrow in 3D.')}</small>` : `<b>${T2(`איפה ${fname}?`, `Where is ${fname}?`)}</b><small>${T2('יש ללחוץ על הכפתור ואז על המקום הזה במוצר, בתצוגת התלת-ממד.', 'Press the button, then click that spot on the product in the 3D view.')}</small>`}</div>
         <div class="dq-b"><button class="small ${m === 'front' || !ok ? 'primary' : 'ghost'}" data-mark="front">${m === 'front' ? T2('לחצי על המוצר…', 'Click the product…') : ok ? T2('סימון מחדש', 'Mark again') : T2('סימון על המוצר', 'Mark on the product')}</button></div></div>`;
     }
-    return `<div class="dirbox"><b>${T2('כיווניות המוצר', 'Product directions')}</b>${frontRow}
+    if (Z && FR && FR.port) {
+      const ok = !!portNow();
+      frontRow = `<div class="dirq ${ok ? 'ok' : 'low'}">
+        <div class="dq-t">${ok ? `✓ <b>${T2('נקודת החיבור לכבל', 'The cable port')}</b>: ${T2('סומנה', 'marked')}<small>${T2('מסומנת בנקודה הכחולה בתלת-ממד. שקע ה-USB-C ימוקם מאחוריה מבפנים, על הכרטיס.', 'Shown by the blue dot in 3D. The USB-C socket goes behind it on the inside, on the board.')}</small>` : `<b>${T2('איפה מתחברים לכבל הטעינה?', 'Where does the charging cable plug in?')}</b><small>${T2('יש ללחוץ על הכפתור ואז על הנקודה המדויקת של פתח השקע במוצר, בתצוגת התלת-ממד.', 'Press the button, then click the exact spot of the socket opening on the product, in the 3D view.')}</small>`}</div>
+        <div class="dq-b"><button class="small ${m === 'port' || !ok ? 'primary' : 'ghost'}" data-mark="port">${m === 'port' ? T2('לחצי על הנקודה…', 'Click the spot…') : ok ? T2('סימון מחדש', 'Mark again') : T2('סימון הנקודה', 'Mark the spot')}</button></div></div>`;
+    }
+    let baseRow = '';
+    if (needBase()) {
+      const ok = !!(P.stl && P.stl.baseSet);
+      baseRow = `<div class="dirq ${ok ? 'ok' : 'low'}"><div class="dq-t">${ok ? `✓ <b>${T2('הבסיס', 'The base')}</b>: ${T2('המוצר עומד על הפאה שבחרת', 'the product stands on the face you chose')}<small>${T2('המוצר סובב כך שהפאה הזו היא הרצפה שלו.', 'The product was turned so this face is its floor.')}</small>` : `<b>${T2('על איזו פאה המוצר עומד?', 'Which face does the product stand on?')}</b><small>${T2('יש ללחוץ על הכפתור ואז על הפאה שהיא הרצפה של המוצר, בתצוגת התלת-ממד.', 'Press the button, then click the face that is the product\'s floor, in the 3D view.')}</small>`}</div>
+        <div class="dq-b"><button class="small ${m === 'base' || !ok ? 'primary' : 'ghost'}" data-mark="base">${m === 'base' ? T2('לחצי על הפאה…', 'Click the face…') : ok ? T2('בחירה מחדש', 'Choose again') : T2('בחירת הבסיס', 'Choose the base')}</button></div></div>`;
+      if (!ok) frontRow = frontRow.replace(/data-mark="(front|port)"/, 'data-mark="$1" disabled title="' + T2('קודם בוחרים את הבסיס', 'Choose the base first') + '"');
+    }
+    return `<div class="dirbox"><b>${T2('כיווניות המוצר', 'Product directions')}</b>${baseRow}${frontRow}
       </div>`;
   }
   document.addEventListener('click', e => {
@@ -739,11 +769,107 @@
     const b = e.target.closest('[data-mark]'); if (!b) return;
     UI.markMode = UI.markMode === b.dataset.mark ? null : b.dataset.mark;
     if (UI.markMode && UI.view !== 'iso' && UI.view !== 'all') { UI.view = 'iso'; $$('#viewSeg button').forEach(x => x.classList.toggle('on', x.dataset.v === 'iso')); }
-    if (UI.markMode) toast(UI.markMode === 'front' ? T2('לחצי על הצד הקדמי של המוצר (למשל פתח יציאת האוויר)', 'Click the front side of the product (e.g. the air outlet)') : T2('לחצי על החלק העליון של המוצר', 'Click the top of the product'), 3500);
-    renderProfile(); renderArrangeBox(); renderViews();
+    if (UI.markMode === 'port') toast(T2('לחצי על הנקודה שבה מחברים את כבל הטעינה - פתח השקע במוצר', 'Click the spot where the charging cable plugs in - the socket opening'), 3500);
+    else if (UI.markMode === 'base') toast(T2('לחצי על הפאה שהמוצר עומד עליה - הרצפה שלו', 'Click the face the product stands on - its floor'), 3500);
+    else if (UI.markMode) toast(UI.markMode === 'front' ? (FRONT_OF() ? T2(`לחצי על ${L2(FRONT_OF().front)} במוצר`, `Click ${L2(FRONT_OF().front)} on the product`) : T2('לחצי על הצד הקדמי של המוצר', 'Click the front side of the product')) : T2('לחצי על החלק העליון של המוצר', 'Click the top of the product'), 3500);
+    renderProfile(); renderArrangeBox(); renderSTLInfo(); renderViews();
   });
   const RINV = { x: ([x, y, z]) => [x, z, -y], y: ([x, y, z]) => [-z, y, x], z: ([x, y, z]) => [y, -x, z] };
   const RFWD = { x: ([x, y, z]) => [x, -z, y], y: ([x, y, z]) => [z, y, -x], z: ([x, y, z]) => [-y, x, z] };
+  // products that stand on a table: the designer picks the face that is the floor, and the product is turned onto it
+  const needBase = () => { const f = P.profile && P.profile.family; return !!(f && KB.FAMILIES[f] && KB.FAMILIES[f].base && STLD); };
+  // the face of the product under the mouse: the nearest triangle the view ray meets, and its outward direction
+  function productFaceAt3D(C, mx, my) {
+    if (!STLD || !STLD.tris) return null;
+    const T = STLD.tris, ray = C.ray(mx, my), o = ray.o, d = ray.d; let best = Infinity, n = null;
+    for (let i = 0; i < T.length; i += 9) {
+      const e1x = T[i + 3] - T[i], e1y = T[i + 4] - T[i + 1], e1z = T[i + 5] - T[i + 2], e2x = T[i + 6] - T[i], e2y = T[i + 7] - T[i + 1], e2z = T[i + 8] - T[i + 2];
+      const px = d.y * e2z - d.z * e2y, py = d.z * e2x - d.x * e2z, pz = d.x * e2y - d.y * e2x, det = e1x * px + e1y * py + e1z * pz;
+      if (Math.abs(det) < 1e-9) continue; const inv = 1 / det, tx = o.x - T[i], ty = o.y - T[i + 1], tz = o.z - T[i + 2];
+      const u = (tx * px + ty * py + tz * pz) * inv; if (u < 0 || u > 1) continue;
+      const qx = ty * e1z - tz * e1y, qy = tz * e1x - tx * e1z, qz = tx * e1y - ty * e1x, v = (d.x * qx + d.y * qy + d.z * qz) * inv; if (v < 0 || u + v > 1) continue;
+      const t = (e2x * qx + e2y * qy + e2z * qz) * inv; if (t <= 0 || t >= best) continue;
+      best = t; let nx = e1y * e2z - e1z * e2y, ny = e1z * e2x - e1x * e2z, nz = e1x * e2y - e1y * e2x; const L = Math.hypot(nx, ny, nz) || 1; nx /= L; ny /= L; nz /= L;
+      if (nx * d.x + ny * d.y + nz * d.z > 0) { nx = -nx; ny = -ny; nz = -nz; }
+      n = [nx, ny, nz];
+    }
+    if (n) n.p = { x: o.x + d.x * best, y: o.y + d.y * best, z: o.z + d.z * best };
+    return n;
+  }
+  // the charging port the designer marked: a point on the outside and the outward direction there (valid while the file keeps its turn)
+  const stlSig = () => JSON.stringify(P.stl ? [P.stl.R || 0, P.stl.rx || 0, P.stl.ry || 0, P.stl.rz || 0] : 0);
+  // kept as fractions of the product's size, so it stays on the opening when the product is scaled
+  const portNow = () => {
+    const q = P.profile && P.profile.port; if (!q || q.sig !== stlSig() || !STLD) return null;
+    if (q.fx == null) return q;
+    return Object.assign({}, q, { x: q.fx * STLD.W, y: q.fy * STLD.D, z: q.fz * STLD.H });
+  };
+  // the opening under the click: the walls of the hole through the shell (triangles that run along the hole), joined by
+  // shared corners so each hole of a grille stays apart. Gives the opening's centre on the outside and its direction.
+  function portHole(C, mx, my, hit) {
+    const T = STLD.tris, ray = C.ray(mx, my), o = ray.o, d = ray.d, tHit = hit ? Math.hypot(hit.p.x - o.x, hit.p.y - o.y, hit.p.z - o.z) : Infinity;
+    const nOf = i => { const e1x = T[i + 3] - T[i], e1y = T[i + 4] - T[i + 1], e1z = T[i + 5] - T[i + 2], e2x = T[i + 6] - T[i], e2y = T[i + 7] - T[i + 1], e2z = T[i + 8] - T[i + 2]; const nx = e1y * e2z - e1z * e2y, ny = e1z * e2x - e1x * e2z, nz = e1x * e2y - e1y * e2x, L = Math.hypot(nx, ny, nz) || 1; return [nx / L, ny / L, nz / L]; };
+    const cen = i => [(T[i] + T[i + 3] + T[i + 6]) / 3, (T[i + 1] + T[i + 4] + T[i + 7]) / 3, (T[i + 2] + T[i + 5] + T[i + 8]) / 3];
+    const area = i => { const e1x = T[i + 3] - T[i], e1y = T[i + 4] - T[i + 1], e1z = T[i + 5] - T[i + 2], e2x = T[i + 6] - T[i], e2y = T[i + 7] - T[i + 1], e2z = T[i + 8] - T[i + 2]; return Math.hypot(e1y * e2z - e1z * e2y, e1z * e2x - e1x * e2z, e1x * e2y - e1y * e2x) / 2; };
+    const rayD = (p) => { const t = (p[0] - o.x) * d.x + (p[1] - o.y) * d.y + (p[2] - o.z) * d.z; return [t, Math.hypot(o.x + d.x * t - p[0], o.y + d.y * t - p[1], o.z + d.z * t - p[2])]; };
+    // 1. the surface right around the click (the first skin the ray meets or passes through)
+    let s0 = -1, s0t = Infinity;
+    for (let i = 0; i < T.length; i += 9) { const [t, dist] = rayD(cen(i)); if (t > 0 && dist < 7 && t < s0t) { s0t = t; s0 = i; } }
+    if (s0 < 0) return null;
+    // 2. the wall's direction there: the main direction of the nearby skin (area weighted)
+    const P0 = cen(s0), near = [];
+    for (let i = 0; i < T.length; i += 9) { const c = cen(i); if (Math.abs(c[0] - P0[0]) < 16 && Math.abs(c[1] - P0[1]) < 16 && Math.abs(c[2] - P0[2]) < 16) near.push(i); }
+    const Mw = [0, 0, 0, 0, 0, 0, 0, 0, 0]; near.forEach(i => { const n = nOf(i), w = area(i); for (let r = 0; r < 3; r++) for (let s = 0; s < 3; s++) Mw[r * 3 + s] += w * n[r] * n[s]; });
+    let fn = [d.x, d.y, d.z]; for (let it = 0; it < 40; it++) { const v2 = [0, 1, 2].map(r => Mw[r * 3] * fn[0] + Mw[r * 3 + 1] * fn[1] + Mw[r * 3 + 2] * fn[2]), L = Math.hypot(...v2) || 1; fn = v2.map(x => x / L); }
+    if (fn[0] * d.x + fn[1] * d.y + fn[2] * d.z > 0) fn = fn.map(x => -x);   // toward the viewer = outward
+    // 3. the hole: the nearest triangle running along the wall's direction (a hole wall), then all hole-wall triangles joined to it
+    let seed = -1, sd = Infinity;
+    near.forEach(i => { const n = nOf(i); if (Math.abs(n[0] * fn[0] + n[1] * fn[1] + n[2] * fn[2]) > 0.35) return; const [t, dist] = rayD(cen(i)); if (t <= 0 || dist > 8) return; if (dist < sd) { sd = dist; seed = i; } });
+    if (seed < 0) return null;
+    const key = (x, y, z) => Math.round(x * 50) + ',' + Math.round(y * 50) + ',' + Math.round(z * 50), byV = new Map(), ref = fn;
+    const wallT = near.filter(i => { const n = nOf(i); return Math.abs(n[0] * ref[0] + n[1] * ref[1] + n[2] * ref[2]) < 0.35; });
+    wallT.forEach(i => { for (let k = 0; k < 9; k += 3) { const kk = key(T[i + k], T[i + k + 1], T[i + k + 2]); if (!byV.has(kk)) byV.set(kk, []); byV.get(kk).push(i); } });
+    const seen = new Set([seed]), q = [seed];
+    while (q.length && seen.size < 6000) { const i = q.pop(); for (let k = 0; k < 9; k += 3) (byV.get(key(T[i + k], T[i + k + 1], T[i + k + 2])) || []).forEach(j => { if (!seen.has(j)) { seen.add(j); q.push(j); } }); }
+    if (seen.size < 3) return null;
+    let cx = 0, cy = 0, cz = 0, nv = 0; seen.forEach(i => { for (let k = 0; k < 9; k += 3) { cx += T[i + k]; cy += T[i + k + 1]; cz += T[i + k + 2]; nv++; } }); cx /= nv; cy /= nv; cz /= nv;
+    const v = fn;
+    // the outer end of the hole: its walls' farthest reach along the direction
+    let top = -Infinity, bot = Infinity; seen.forEach(i => { for (let k = 0; k < 9; k += 3) { const s = (T[i + k] - cx) * v[0] + (T[i + k + 1] - cy) * v[1] + (T[i + k + 2] - cz) * v[2]; top = Math.max(top, s); bot = Math.min(bot, s); } });
+    return { n: v, p: { x: cx + v[0] * top, y: cy + v[1] * top, z: cz + v[2] * top }, depth: top - bot, tris: seen.size };
+  }
+  function applyPort(n) {
+    const h = Math.hypot(n[0], n[1]); if (h < 0.15) { toast(T2('זו נקודה על פאה עליונה או תחתונה - יש לבחור נקודה בצד המוצר', 'That point is on a top or bottom face - pick a point on the side of the product'), 2600); return; }
+    pushUndo(); UI.markMode = null; P.profile = P.profile || {};
+    P.profile.port = { x: n.p.x, y: n.p.y, z: n.p.z, fx: n.p.x / STLD.W, fy: n.p.y / STLD.D, fz: n.p.z / STLD.H, nx: n[0], ny: n[1], nz: n[2], hole: !!n.hole, depth: n.depth || 0, sig: stlSig() };
+    const ax = Math.abs(n[0]) >= Math.abs(n[1]) ? 'x' : 'y'; P.profile.front = { ax, sign: (ax === 'x' ? n[0] : n[1]) >= 0 ? 1 : -1 }; P.profile.flip = false; P.flow.autoDone = false;
+    logEvent('mark', T2('נקודת החיבור לכבל סומנה', 'The cable port was marked'));
+    toast(n.hole ? T2('פתח השקע זוהה ✓ - שקע ה-USB-C ימוקם מולו בדיוק, על הכרטיס', 'The socket opening was found ✓ - the USB-C socket goes right behind it, on the board') : T2('נקודת החיבור לכבל סומנה ✓ - שקע ה-USB-C ימוקם בדיוק מאחוריה, על הכרטיס', 'Cable port marked ✓ - the USB-C socket goes right behind it, on the board'), 3200);
+    if (UI.stepNow === 3) setTimeout(() => busy(() => { autoArrange(true); renderAll(); }), 30);
+    save(); renderAll(); renderProfile(); renderArrangeBox(); renderStepFoot();
+  }
+  // turn the product so the chosen face points straight down (it becomes the floor); the free turn adds to the file's turns
+  function applyBase(n) {
+    UI.markMode = null;
+    const t = [0, 0, -1], c = n[0] * t[0] + n[1] * t[1] + n[2] * t[2];
+    let R;
+    if (c > 0.99999) R = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+    else if (c < -0.99999) R = [1, 0, 0, 0, -1, 0, 0, 0, -1];
+    else {
+      const v = [n[1] * t[2] - n[2] * t[1], n[2] * t[0] - n[0] * t[2], n[0] * t[1] - n[1] * t[0]], s2 = v[0] * v[0] + v[1] * v[1] + v[2] * v[2], k = (1 - c) / s2;
+      const K = [0, -v[2], v[1], v[2], 0, -v[0], -v[1], v[0], 0], K2 = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) for (let m = 0; m < 3; m++) K2[i * 3 + j] += K[i * 3 + m] * K[m * 3 + j];
+      R = [1, 0, 0, 0, 1, 0, 0, 0, 1].map((x, i) => x + K[i] + K2[i] * k);
+    }
+    const O = P.stl.R || [1, 0, 0, 0, 1, 0, 0, 0, 1], N = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) for (let m = 0; m < 3; m++) N[i * 3 + j] += R[i * 3 + m] * O[m * 3 + j];
+    pushUndo();
+    P.stl.R = N.map(x => Math.abs(x) < 1e-9 ? 0 : x); P.stl.baseSet = true; if (P.profile) P.profile.front = null; P.flow.autoDone = false;
+    applySTL(); ensureCam3d(true);
+    logEvent('mark', T2('בסיס המוצר סומן', 'The product base was marked'));
+    toast(FRONT_OF() ? T2(`המוצר עומד עכשיו על הפאה שבחרת ✓ - עכשיו מסמנים את ${L2(FRONT_OF().front)}`, `The product now stands on the face you chose ✓ - now mark ${L2(FRONT_OF().front)}`) : T2('המוצר עומד עכשיו על הפאה שבחרת ✓', 'The product now stands on the face you chose ✓'), 3200);
+    save(); renderAll(); renderProfile();
+  }
   function applyMark(mode, pt) {
     UI.markMode = null;
     if (!pt || !STLD) { renderProfile(); return; }
@@ -1234,6 +1360,14 @@
       if (e.button === 1) e.preventDefault();
       const [mx, my] = at(e);
       const start = { sx: e.clientX, sy: e.clientY, view: 'iso', moved: false, cam: Object.assign({}, UI.cam3d), t0: Date.now() };
+      if (UI.markMode === 'base' && e.button === 0 && box._3d) { const n = productFaceAt3D(box._3d.C, mx, my); if (n) { applyBase(n); return; } toast(T2('יש ללחוץ על אחת הפאות של המוצר', 'Click one of the product faces'), 2200); return; }
+      if (UI.markMode === 'port' && e.button === 0 && box._3d) { let n = productFaceAt3D(box._3d.C, mx, my); const H = portHole(box._3d.C, mx, my, n); if (H) { n = H.n.slice(); n.p = H.p; n.hole = true; n.depth = H.depth; } if (n) { applyPort(n); return; } toast(T2('יש ללחוץ על הנקודה במוצר עצמו', 'Click the spot on the product itself'), 2200); return; }
+      if (UI.markMode === 'front' && e.button === 0 && box._3d) {
+        // the face under the mouse decides the side (a hollow product has no reliable inside point near its skin)
+        const n = productFaceAt3D(box._3d.C, mx, my);
+        if (n && Math.hypot(n[0], n[1]) > 0.15) { const c = { x: P.env.W / 2, y: P.env.D / 2, z: P.env.H / 2 }; applyMark('front', { x: c.x + n[0] * P.env.W, y: c.y + n[1] * P.env.D, z: c.z }); return; }
+        toast(n ? T2('זו פאה עליונה או תחתונה - יש ללחוץ על אחת מפאות הצד', 'That is a top or bottom face - click one of the side faces') : T2('יש ללחוץ על אחת הפאות של המוצר', 'Click one of the product faces'), 2400); return;
+      }
       if (UI.markMode && e.button === 0 && box._3d) { const pt = productPointAt3D(box._3d.C, mx, my); if (pt) { applyMark(UI.markMode, pt); return; } toast(T2('יש ללחוץ על המוצר עצמו', 'Click on the product itself'), 1800); return; }
       // carrying a part (after a short click): this click puts it down
       if (UI.hold && UI.hold.view === 'iso') {
@@ -1814,7 +1948,7 @@
     const e = P.env, m = Math.max(e.W, e.D, e.H);
     const cam = { yaw: -1.05, pitch: 0.42, dist: m * 2.6 + 30, tx: e.W / 2, ty: e.D / 2, tz: e.H / 2, fov: 32 };
     // the same look as the work screen: the clear product with its outline and the coloured parts inside, no tray
-    R3.draw3D(cv.getContext('2d'), w, h, P, cam, { prims: allPrims(), stl: stlDisp(), stlEdge: STLD && STLD.tris ? STLD.tris : null, noShell: !!(P.shell && P.shell.on), dpr: 2, gizmo: false, noFloor: true, still: true });
+    R3.draw3D(cv.getContext('2d'), w, h, P, cam, { prims: allPrims(), stl: stlDisp(), stlFull: STLD && STLD.tris ? STLD.tris : null, stlEdge: STLD && STLD.tris ? STLD.tris : null, noShell: !!(P.shell && P.shell.on), dpr: 2, gizmo: false, noFloor: true, still: true });
     // cropped to the product itself (the picture is transparent around it), so it fills the page at any size
     try {
       const g = cv.getContext('2d'), d = g.getImageData(0, 0, cv.width, cv.height).data; let x0 = cv.width, y0 = cv.height, x1 = -1, y1 = -1;
@@ -1854,7 +1988,7 @@
     const mm = T2('מ״מ', 'mm'), dimTxt = c => `${f1(c.w)}×${f1(c.d)}×${f1(c.h)}`;
     const Zr = productZones(), cgOk = Zr && Zr.handle && F.cg === 'grip' ? !cgNote(Zr) : null;
     let h = `<style>${REP_CSS}</style><div class="rp">`;
-    h += `<header class="rp-top"><span class="rp-brand">${esc(APP_NAME())}</span><span>${T2('סיכום התהליך', 'Process summary')}</span><span>${esc(date)}</span></header>`;
+    h += `<header class="rp-top"><span class="rp-brand">${esc(APP_NAME())}</span><span>${T2('סיכום תהליך העבודה', 'Process summary')}</span><span>${esc(date)}</span></header>`;
     h += `<h1>${esc(P.name || t('untitled'))}</h1><p class="rp-sub">${esc(prodName)}</p>`;
     if (snap) h += `<div class="rp-hero"><img src="${snap}" alt=""></div>`;
     // the centre of gravity and the logic of the layout, in a few plain sentences
@@ -2103,7 +2237,7 @@
   function applySTL(quiet) {
     if (!STLRAW || !P.stl) { renderSTLInfo(); return; }
     const scale = { mm: 1, cm: 10, in: 25.4, m: 1000 }[P.stl.unit || 'mm'] * (P.stl.fit || 1);
-    STLD = STL.load(STLRAW, { scale, rx: P.stl.rx, ry: P.stl.ry, rz: P.stl.rz, wall: P.env.wall }); UI.stlGen = (UI.stlGen || 0) + 1;
+    STLD = STL.load(STLRAW, { scale, rx: P.stl.rx, ry: P.stl.ry, rz: P.stl.rz, R: P.stl.R || null, wall: P.env.wall }); UI.stlGen = (UI.stlGen || 0) + 1;
     E.setSTL(STLD);
     Object.assign(P.env, { shape: 'stl', W: STLD.W, D: STLD.D, H: STLD.H, locked: true });
     P.dimsSet = true; P.minSize = null;
@@ -2149,9 +2283,18 @@
       <div>${esc(t('stlInner'))}: <b>${fmt(STLD.vol.innerVol / 1e6, 2)} L</b> · <span class="mono-s">${STLD.triCount.toLocaleString()} ${esc(t('stlTris'))}</span></div>
       <div class="stlrow"><label>${esc(t('stlUnits'))}</label><select id="stlUnit">${['mm', 'cm', 'in', 'm'].map(u => `<option ${P.stl.unit === u ? 'selected' : ''}>${u}</option>`).join('')}</select>
         <span>${esc(t('stlRot'))}</span><button data-r="rx">X 90°</button><button data-r="ry">Y 90°</button><button data-r="rz">Z 90°</button></div>
+      <div class="stlrow"><button class="small ${UI.markMode === 'base' ? 'primary' : ''}" data-mark="base">${UI.markMode === 'base' ? T2('לחצי על הפאה במוצר…', 'Click the face on the product…') : T2('בחירת פאה שתיצמד לרצפה', 'Pick the face that sits on the floor')}</button></div>
       <div class="stlrow"><button class="ghost small" id="stlRemove">✕ ${esc(t('stlRemove'))}</button></div></div>`;
     $('#stlUnit').onchange = e => { pushUndo(); P.stl.unit = e.target.value; busy(() => applySTL()); };
-    $$('[data-r]', host).forEach(b => b.onclick = () => { pushUndo(); P.stl[b.dataset.r] = ((P.stl[b.dataset.r] || 0) + 1) % 4; busy(() => applySTL()); });
+    // a quarter turn; after a free turn (a chosen floor face) it is added on top of it
+    const QR = { rx: [1, 0, 0, 0, 0, -1, 0, 1, 0], ry: [0, 0, 1, 0, 1, 0, -1, 0, 0], rz: [0, -1, 0, 1, 0, 0, 0, 0, 1] };
+    $$('[data-r]', host).forEach(b => b.onclick = () => {
+      pushUndo();
+      if (P.stl.R) { const q = QR[b.dataset.r], O = P.stl.R, N = [0, 0, 0, 0, 0, 0, 0, 0, 0]; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) for (let m = 0; m < 3; m++) N[i * 3 + j] += q[i * 3 + m] * O[m * 3 + j]; P.stl.R = N; }
+      else P.stl[b.dataset.r] = ((P.stl[b.dataset.r] || 0) + 1) % 4;
+      P.stl.baseSet = false;
+      busy(() => applySTL());
+    });
     $('#stlRemove').onclick = () => { pushUndo(); P.stl = null; clearSTL(); UI.formMode = 'stl'; Object.assign(P.env, { shape: 'box', locked: false }); if (P.comps.some(c => !E.isValid(P, c))) { const r = E.arrange(P, {}); parkOverflow(r.overflow.concat(P.comps.filter(c => !E.isValid(P, c)).map(c => c.uid))); } ensureCam3d(true); syncBriefFields(); renderAll(); };
   }
   $('#stlInput').onchange = e => { onSTLFile(e.target.files[0]); e.target.value = ''; };
@@ -2295,7 +2438,7 @@
   // a first guess from the file name only - shown as a guess, the user confirms it
   function guessKind(n) {
     n = n.toLowerCase();
-    const rx = [[/usb.?c|type.?c/, 'usbc'], [/pcb|board|esp|arduino|nano|pico|mcu|controller|כרטיס/, 'pcb'], [/18650|21700|14500|cell|\baa+\b|cr2032|coin/, 'batcyl'], [/lipo|li-po|pouch|battery|batt|סוללה/, 'pouch'], [/motor|מנוע/, 'motor'], [/oled|lcd|tft|display|screen|מסך/, 'display'], [/button|btn|tact|כפתור/, 'button'], [/switch|toggle|rocker|מתג/, 'switch'], [/jack|port|socket|connector|dc.?in|שקע/, 'port'], [/speaker|spk|buzzer|רמקול/, 'speaker'], [/fan|מאוורר/, 'fan'], [/sensor|pir|tof|חיישן/, 'sensor'], [/heat|heater|ptc|nichrome|חימום|גוף.?חימום/, 'heater'], [/mic|מיקרופון/, 'mic'], [/led|נורית/, 'led'], [/cable|cord|כבל/, 'cable'], [/bt|ble|bluetooth|wifi|wi-fi|esp|wireless|אלחוט/, 'wireless']];
+    const rx = [[/usb.?c|type.?c|c.?type|usb.?(female|receptacle)|(female|receptacle).?usb|charging.?port|טעינה/, 'usbc'], [/driver|woofer|tweeter|speaker|דרייבר|רמקול/, 'speaker'], [/pcb|board|esp|arduino|nano|pico|mcu|controller|כרטיס/, 'pcb'], [/18650|21700|14500|cell|\baa+\b|cr2032|coin/, 'batcyl'], [/lipo|li-po|pouch|battery|batt|סוללה/, 'pouch'], [/motor|מנוע/, 'motor'], [/oled|lcd|tft|display|screen|מסך/, 'display'], [/button|btn|tact|כפתור/, 'button'], [/switch|toggle|rocker|מתג/, 'switch'], [/jack|port|socket|connector|dc.?in|שקע/, 'port'], [/speaker|spk|buzzer|רמקול/, 'speaker'], [/fan|מאוורר/, 'fan'], [/sensor|pir|tof|חיישן/, 'sensor'], [/heat|heater|ptc|nichrome|חימום|גוף.?חימום/, 'heater'], [/mic|מיקרופון/, 'mic'], [/led|נורית/, 'led'], [/cable|cord|כבל/, 'cable'], [/bt|ble|bluetooth|wifi|wi-fi|esp|wireless|אלחוט/, 'wireless']];
     const hit = rx.find(([r]) => r.test(n)); return hit ? hit[1] : 'other';
   }
   function detectUnit(raw) { let mx = 0; for (let i = 0; i < raw.length; i++) mx = Math.max(mx, Math.abs(raw[i])); return mx < 1.5 ? 'm' : 'mm'; }
@@ -2305,8 +2448,22 @@
     const W = +part.W.toFixed(2), D = +part.D.toFixed(2), H = +part.H.toFixed(2);
     Object.assign(c, { w: W, d: D, h: H, base: { w: W, d: D, h: H }, perm: { x: 'w', y: 'd', z: 'h' }, out: 'z', rot: null });
     c.mesh.tris = part.triCount;
+    // a 'battery' file shaped like a long round can is a cylindrical cell, not a flat pack
+    const ds = [W, D, H].sort((p, q) => p - q);
+    if (c.kind === 'pouch' && Math.abs(ds[0] - ds[1]) < ds[1] * 0.12 && ds[2] > ds[1] * 1.8) c.kind = 'batcyl';
+    c.disc = isDisc(part);
   }
-  function restoreMeshes() { allParts().forEach(c => { if (c.meshId && !MESHES[c.meshId] && c.mesh && c.mesh.b64) { try { const raw = STL.parseSTL(bufFromB64(c.mesh.b64)); const part = STL.loadPart(raw, UNIT_K[c.mesh.unit] || 1); MESHES[c.meshId] = part; RAWS[c.meshId] = raw; } catch (e) {} } }); }
+  // a flat round part (a round board, a round driver): its two wide sides are equal and no vertex reaches the corners of its box
+  function isDisc(part) {
+    const S = [part.W, part.D, part.H], th = S.indexOf(Math.min(...S)), ia = [0, 1, 2].filter(i => i !== th), A = S[ia[0]], B = S[ia[1]];
+    if (Math.abs(A - B) > Math.max(A, B) * 0.06 || S[th] > Math.min(A, B) * 0.6) return false;
+    const T = part.tris, mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < T.length; i += 3) for (let k = 0; k < 3; k++) { const v = T[i + k]; if (v < mn[k]) mn[k] = v; if (v > mx[k]) mx[k] = v; }
+    const ca = (mn[ia[0]] + mx[ia[0]]) / 2, cb = (mn[ia[1]] + mx[ia[1]]) / 2, ra = (mx[ia[0]] - mn[ia[0]]) / 2 || 1, rb = (mx[ia[1]] - mn[ia[1]]) / 2 || 1; let far = 0;
+    for (let i = 0; i < T.length; i += 3) far = Math.max(far, Math.hypot((T[i + ia[0]] - ca) / ra, (T[i + ia[1]] - cb) / rb));
+    return far < 1.08;
+  }
+  function restoreMeshes() { allParts().forEach(c => { if (c.meshId && !MESHES[c.meshId] && c.mesh && c.mesh.b64) { try { const raw = STL.parseSTL(bufFromB64(c.mesh.b64)); const part = STL.loadPart(raw, UNIT_K[c.mesh.unit] || 1); MESHES[c.meshId] = part; RAWS[c.meshId] = raw; if (c.disc == null) c.disc = isDisc(part); } catch (e) {} } }); }
   const meshMissing = c => !!c.meshId && !MESHES[c.meshId];
   function setKind(c, k) { c.kind = k; c.kindGuess = false; c.cat = KIND_CAT[k] || 'custom'; if (KIND_FACE[k] && !c.face) c.face = 'any'; if (!KIND_FACE[k] && c.face === 'any') c.face = null; if (!['batcyl', 'pouch'].includes(k)) c.userBattery = false; }
   const M3D = window.TOCHEN_MESH3D;
@@ -2361,7 +2518,7 @@
     const list = allParts().filter(c => c.meshId || c.userGiven || c.catId);
     if (!list.length) { host.innerHTML = STLD ? '' : `<p class="hint">${esc(t('compNeedProd'))}</p>`; return; }
     const szc = P.parked.length ? sizeCtlHTML() : '';
-    host.innerHTML = list.map(c => {
+    host.innerHTML = `<h4 class="clist-h">${T2('הרכיבים שנוספו', 'Parts added')} <span>${list.length}</span></h4>` + list.map(c => {
       const parked = P.parked.includes(c) && !c.staged, miss = meshMissing(c);
       return `<div class="crow ${isSel(c.uid) ? 'sel' : ''}" data-cu="${c.uid}">
         <div class="crow-h"><b class="crow-n" data-pick="${c.uid}">${esc(nm(c))}</b><span class="mono-s"><bdi>${f1(c.w)}×${f1(c.d)}×${f1(c.h)} mm</bdi></span><button class="del" data-cdel="${c.uid}" title="${esc(t('del'))}">✕</button></div>
@@ -2669,7 +2826,7 @@ ${text}`;
     const touch = c => !only || only === c.uid;
     R.forEach(r => {
       if (r.type === 'minDist') comps.forEach(a => { if (!pick(r.a, a)) return; comps.forEach(b => { if (a === b || !pick(r.b, b) || !(touch(a) || touch(b))) return; const d = boxGap(a, b); if (d < r.mm - 0.3) out.push({ r, uids: [a.uid, b.uid], d }); }); });
-      else if (r.type === 'wallGap') comps.forEach(a => { if (!pick(r.a, a) || !touch(a)) return; const w = wallInfo(a); if (w.dist < r.mm - 0.3) out.push({ r, uids: [a.uid], d: w.dist }); });
+      else if (r.type === 'wallGap') comps.forEach(a => { if (!pick(r.a, a) || !touch(a) || a.portAt) return; const w = wallInfo(a); if (w.dist < r.mm - 0.3) out.push({ r, uids: [a.uid], d: w.dist }); });
       else if (r.type === 'onWall' || r.type === 'access') comps.forEach(a => { if (!pick(r.a, a) || !touch(a)) return; const w = wallInfo(a); if (w.dist > 1.2) out.push({ r, uids: [a.uid], d: w.dist }); });
       // airflow order: the first part must sit upstream (toward the rear) of the second, along the product's axis
       else if (r.type === 'order') { const Z = productZones(); if (Z) comps.forEach(a => { if (!pick(r.a, a)) return; comps.forEach(b => { if (!pick(r.b, b) || !(touch(a) || touch(b))) return; const pa = (a[Z.ax] + a[SZ[Z.ax]] / 2) * Z.sign, pb = (b[Z.ax] + b[SZ[Z.ax]] / 2) * Z.sign; if (pa >= pb) out.push({ r, uids: [a.uid, b.uid], d: Math.abs(pa - pb) }); }); }); }
@@ -2855,7 +3012,7 @@ ${text}`;
     const z = { ax: axName, sign, marked: !!mk, autoAx, autoSign, conf, cues, lo: lo[ai2], hi: hi[ai2], ctr: { x: ctr[0], y: ctr[1], z: ctr[2] }, handle, top: hi[2], bottom: lo[2] };
     ZC = { key, z }; return z;
   }
-  const kindAxisDim = c => { const b = c.base || c, d = [b.w, b.d, b.h]; return c.kind === 'fan' ? Math.min(...d) : ['motor', 'batcyl', 'heater'].includes(c.kind) ? Math.max(...d) : null; };
+  const kindAxisDim = c => { const b = c.base || c, d = [b.w, b.d, b.h]; return c.kind === 'fan' || c.kind === 'speaker' ? Math.min(...d) : ['motor', 'batcyl', 'heater'].includes(c.kind) ? Math.max(...d) : null; };
   function planFor(c) { const fam = P.profile && P.profile.family, pl = fam && KB.PLANS[fam]; return pl && pl[c.kind] ? pl[c.kind] : null; }
   // where the handle meets the body, along the body axis (0 = rear end, 1 = front end)
   const handleT = Z => Z && Z.handle ? Math.max(0, Math.min(1, (Z.sign > 0 ? Z.handle.top[Z.ax] - Z.lo : Z.hi - Z.handle.top[Z.ax]) / Math.max(1, Z.hi - Z.lo))) : null;
@@ -2904,11 +3061,24 @@ ${text}`;
       let ori = 0;
       if (pl.orient === 'axis' && axD) ori = Math.abs(c[SZ[Z.ax]] - axD) < 0.6 ? 0 : 40;
       if (pl.orient === 'handle') ori = c.h >= Math.max(c.w, c.d) - 0.5 ? 0 : 25;
+      // lying flat / facing up (the thin side up) / lying down (the long side level) / pointing at the wall
+      const mn = Math.min(c.w, c.d, c.h), mx = Math.max(c.w, c.d, c.h);
+      if (pl.orient === 'flat' || pl.orient === 'faceUp') ori = Math.abs(c.h - mn) < 0.6 ? 0 : 60;
+      if (pl.orient === 'lying') ori = Math.abs(c.h - mx) < 0.6 && mx - mn > 1 ? 60 : 0;
+      if (pl.orient === 'toWall') ori = Math.abs(c[SZ[Z.ax]] - mx) < 0.6 ? 0 : 30;
+      // above other parts (the board over the batteries), or standing on one (the socket on the board, at its edge toward the wall)
+      const T0 = Object.assign({}, tgt); let zMin = -Infinity, host = null;
+      if (pl.above) { const ref = placed.filter(o => pl.above.includes(o.kind)); if (ref.length) { zMin = Math.max(...ref.map(o => o.z + o.h)) + 1; T0.z = zMin + c.h / 2; } }
+      if (pl.on) { host = placed.find(o => o.kind === pl.on) || null; if (host) { const hc = { x: host.x + host.w / 2, y: host.y + host.d / 2 }; T0.z = host.z + host.h + c.h / 2 + 0.2; ['x', 'y'].forEach(k => { T0[k] = hc[k]; }); if (dirOf && dirOf[0] !== 'z') T0[dirOf[0]] = hc[dirOf[0]] + dirOf[1] * (host[SZ[dirOf[0]]] / 2 - c[SZ[dirOf[0]]] / 2); } }
       const others = ['x', 'y', 'z'].filter(k => k !== (dirOf ? dirOf[0] : Z.ax));
       const along = dirOf ? dirOf[0] : (pl.zone === 'handle' ? 'z' : Z.ax), R1 = dirOf ? 60 : 36;
-      for (let d = -R1; d <= R1; d += 2) for (const o1 of [-8, -4, 0, 4, 8]) for (const o2 of [-8, -4, 0, 4, 8]) {
-        const cen = Object.assign({}, tgt); cen[along] += d; cen[others[0]] += o1; cen[others[1]] += o2;
+      const stp = host ? 0.5 : 2;   // a part standing on another finds the exact spot at its edge, by the wall
+      for (let d = -R1; d <= R1; d += stp) for (const o1 of [-8, -4, 0, 4, 8]) for (const o2 of [-8, -4, 0, 4, 8]) {
+        const cen = Object.assign({}, T0); cen[along] += d; cen[others[0]] += o1; cen[others[1]] += o2;
+        if (host && (o1 || o2) && others.includes('z')) { if ((others[0] === 'z' && o1) || (others[1] === 'z' && o2)) continue; }
         c.x = Math.round((cen.x - c.w / 2) * 2) / 2; c.y = Math.round((cen.y - c.d / 2) * 2) / 2; c.z = Math.round((cen.z - c.h / 2) * 2) / 2;
+        if (c.z < zMin - 0.01) continue;
+        if (host) { if (c.z < host.z + host.h - 0.01) continue; let over = true; ['x', 'y'].forEach(k => { const s = SZ[k]; if (c[k] >= host[k] + host[s] || c[k] + c[s] <= host[k]) over = false; }); if (!over) continue; }
         if (!E.isValid(P, c)) continue;
         const V = violations(P.comps, c.uid); if (V.some(x => x.r.hard)) continue;
         // pushed parts want the wall: the further along the push direction, the better
@@ -3012,7 +3182,8 @@ ${text}`;
     });
     P.comps.forEach(c => planNotes(c, Z).forEach(n => { n.act = { type: 'plan', uid: c.uid }; out.push(n); }));
     const cgn = cgNote(Z); if (cgn) out.push(cgn);
-    P.parked.filter(c => !c.staged).forEach(c => out.push({ sev: 'bad', uid: c.uid, act: { type: 'fit' }, text: T2(`${nm(c)} לא נכנס למוצר בגודלו הנוכחי.`, `${nm(c)} does not fit at the current size.`), fix: T2('להגדיל את המוצר עד שיהיה מקום לכל הרכיבים.', 'Enlarge the product until every part has room.') }));
+    { const frr = P.parked.some(c => !c.staged) ? fitRec() : null;
+      P.parked.filter(c => !c.staged).forEach(c => out.push(frr && frr.roomy ? { sev: 'bad', uid: c.uid, text: T2(`${nm(c)} לא נכנס למוצר.`, `${nm(c)} was not placed.`), fix: T2('יש מספיק נפח במוצר - כדאי לבדוק אם כלל מסוים מונע את המיקום, או למקם את הרכיב ידנית.', 'There is enough volume - check whether a rule blocks the spot, or place the part by hand.') } : { sev: 'bad', uid: c.uid, act: { type: 'fit' }, text: T2(`${nm(c)} לא נכנס למוצר בגודלו הנוכחי.`, `${nm(c)} does not fit at the current size.`), fix: T2('להגדיל את המוצר עד שיהיה מקום לכל הרכיבים.', 'Enlarge the product until every part has room.') })); }
     // notes speak up only when the designer moved a part somewhere the recommendation does not hold (or a part has no room)
     const hand = new Set(allParts().filter(c => c.byHand).map(c => c.uid));
     const keep = n => (n.act && n.act.type === 'fit') || (n.act && n.act.type === 'cg' ? hand.size > 0 : n.uid && hand.has(n.uid)) || (n.act && n.act.uid && hand.has(n.act.uid)) || (n.uids && n.uids.some(u => hand.has(u)));
@@ -3049,6 +3220,11 @@ ${text}`;
       const r = cgBalance(Z, true); ok = !!r; if (r) c = r.c;
     } else {
       c = byId(A.uid); if (!c) { cancelUndo(); return; }
+      if (['usbc', 'port'].includes(c.kind) && portNow()) {
+        const pcb = P.comps.find(q => q.kind === 'pcb' && !q.anchor), keep = P.comps.filter(q => q !== c && q !== pcb);
+        const got = placePortPair(keep); ok = got.includes(c);
+        if (ok) { got.forEach(q => { q.byHand = false; q.reasons = null; }); logEvent('fix', n.text, { uid: c.uid }); save(); renderAll(); toast(T2('שקע הטעינה הוצמד לפתח שסימנת, על הכרטיס ✓', 'The charging socket now sits at the opening you marked, on the board ✓'), 2600); return; }
+      }
       const pl = planFor(c), others = P.comps.filter(q => q !== c);
       // identical parts (two cells) are put back together as one neat pack, following the handle's slant
       const mates = pl && Z ? P.comps.filter(q => q !== c && q.kind === c.kind && sameDims(q, c) && !q.locked) : [];
@@ -3084,7 +3260,7 @@ ${text}`;
   const sameDims = (p, q) => { const s = o => [o.w, o.d, o.h].map(v => Math.round(v * 2) / 2).sort((x, y) => x - y).join(','); return s(p) === s(q); };
   // a pack of identical parts: planned as one box (end to end along their length first, else side by side), then split into the parts
   function placePack(grp, placed, pl, Z) {
-    const n = grp.length, c0 = grp[0], G = 0.5, base = snapC(c0), snaps = grp.map(snapC); if (grp.some(m => m.rot)) return false;
+    const n = grp.length, c0 = grp[0], G = 0.5, base = snapC(c0), snaps = grp.map(snapC); if (grp.some(m => m.rot)) return false; let bestP = null;
     const dims = ['w', 'd', 'h'], longK = dims.slice().sort((x, y) => c0[y] - c0[x])[0], shortK = dims.slice().sort((x, y) => c0[x] - c0[y])[0];
     for (const k of [longK, shortK]) {
       const single = c0[k], V = Object.assign(JSON.parse(JSON.stringify(base)), { uid: '__pack', name: nm(c0) });
@@ -3098,9 +3274,11 @@ ${text}`;
       const saved = P.comps; P.comps = placed.concat(grp);
       const ok = grp.every(m => E.isValid(P, m)) && !grp.some(m => violations(P.comps, m.uid).some(v => v.r.hard));
       P.comps = saved;
-      if (ok) return true;
+      // both ways (end to end, side by side) are tried; the one that sits best for the plan wins (lowest when it goes down)
+      if (ok) { const zc = V.z + V.h / 2, sc = pl.push === 'down' ? zc : pl.push === 'up' ? -zc : 0; if (!bestP || sc < bestP.sc - 0.5) bestP = { sc, s: grp.map(snapC) }; if (!pl.push || !['down', 'up'].includes(pl.push)) break; }
       grp.forEach((m, i) => Object.assign(m, JSON.parse(JSON.stringify(snaps[i]))));
     }
+    if (bestP) { grp.forEach((m, i) => Object.assign(m, JSON.parse(JSON.stringify(bestP.s[i])))); return true; }
     return false;
   }
   // parts that lie along the handle (cells, a long board) follow its slant, as a designer would lay them in a raked grip
@@ -3132,13 +3310,85 @@ ${text}`;
       grp.forEach((c, i) => Object.assign(c, JSON.parse(JSON.stringify(best ? best.s[i] : keep[i]))));
     });
   }
+  // the charging socket goes exactly behind the port the designer marked, its plug facing out; the board is set at the height
+  // that lets the socket sit on it (on top of the board, or under it when the board does not fit lower down)
+  function orientBy(c, want) {
+    const base = snapC(c); let best = null;
+    [[], ['z'], ['x'], ['y'], ['x', 'z'], ['y', 'z'], ['z', 'x'], ['x', 'y']].forEach(seq => {
+      Object.assign(c, JSON.parse(JSON.stringify(base))); if (c.rot) E.clearRot(c); seq.forEach(k => E.rotate(c, k));
+      const sc = want(c); if (best == null || sc < best.sc) best = { sc, s: snapC(c) };
+    });
+    Object.assign(c, best.s);
+  }
+  function placePortPair(placed) {
+    const q = portNow(); if (!q) return [];
+    const usb = P.comps.find(c => ['usbc', 'port'].includes(c.kind) && !c.anchor); if (!usb) return [];
+    const pcb = P.comps.find(c => c.kind === 'pcb' && !c.anchor);
+    const hn = Math.hypot(q.nx, q.ny), ux = q.nx / hn, uy = q.ny / hn;   // the plug direction, level
+    // the socket: lying flat (its thinnest side up), its plug axis along the opening's direction. The plug axis is the one
+    // with a full ring at one end (the mouth) and only thin solder legs at the other; with no such mesh, the side that is
+    // not the ~8.9 mm mouth width
+    const endSpan = (M, ax, lo, len) => { const o = [0, 1, 2].filter(k => k !== ax); let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity, n = 0;
+      for (let i = 0; i < M.length; i += 3) { const x = M[i + ax]; if (lo ? x > 0.5 : x < len - 0.5) continue; n++; a0 = Math.min(a0, M[i + o[0]]); a1 = Math.max(a1, M[i + o[0]]); b0 = Math.min(b0, M[i + o[1]]); b1 = Math.max(b1, M[i + o[1]]); }
+      return n ? Math.max(0, a1 - a0) * Math.max(0, b1 - b0) : 0; };
+    { const B = usb.base || { w: usb.w, d: usb.d, h: usb.h }, BL = ['w', 'd', 'h'], BV = [B.w, B.d, B.h], thin = BV.indexOf(Math.min(...BV));
+      const M0 = usb.meshId && MESHES[usb.meshId] ? MESHES[usb.meshId].tris : null; let plug = -1, best = 1.6;
+      if (M0) [0, 1, 2].filter(k => k !== thin).forEach(k => { const lo = endSpan(M0, k, true, BV[k]), hi = endSpan(M0, k, false, BV[k]), r = Math.max(lo, hi) / Math.max(0.05, Math.min(lo, hi)); if (r > best) { best = r; plug = k; } });
+      if (plug < 0) { const o = [0, 1, 2].filter(k => k !== thin), wi = o.reduce((p, k) => Math.abs(BV[k] - 8.94) < Math.abs(BV[p] - 8.94) ? k : p, o[0]); plug = o.find(k => k !== wi); if (Math.abs(BV[wi] - 8.94) > 0.9) plug = BV[o[0]] >= BV[o[1]] ? o[0] : o[1]; }
+      orientBy(usb, c => { const pm = c.perm || { x: 'w', y: 'd', z: 'h' }; return (pm.x === BL[plug] ? 0 : 10) + (pm.z === BL[thin] ? 0 : 5); }); }
+    if (usb.rot) E.clearRot(usb);
+    const L = usb.w, Wd = usb.d, Hh = usb.h;
+    let mouthAtLow = false;
+    if (usb.meshId && R3.meshRel) { const M = R3.meshRel(usb, false, 'full'); if (M && M.length) mouthAtLow = endSpan(M, 0, true, L) > endSpan(M, 0, false, L) * 1.15; }
+    // turn it (any angle) so the mouth faces the opening
+    let ang = Math.atan2(uy, ux) * 180 / Math.PI + (mouthAtLow ? 180 : 0); while (ang > 180) ang -= 360; while (ang <= -180) ang += 360;
+    if (Math.abs(ang) > 0.5) { usb.rot = { ax: 'z', a: ang, u: L, v: Wd }; const A = ang * Math.PI / 180, co = Math.abs(Math.cos(A)), si = Math.abs(Math.sin(A)); usb.w = L * co + Wd * si; usb.d = L * si + Wd * co; }
+    const put = (c, cx, cy, cz) => { c.x = Math.round((cx - c.w / 2) * 4) / 4; c.y = Math.round((cy - c.d / 2) * 4) / 4; c.z = Math.round((cz - c.h / 2) * 4) / 4; };
+    const putZ = (c, z) => { c.z = Math.round(z * 100) / 100; };
+    const saved = P.comps; let t0 = null, z0 = 0;
+    // slide in from the port until the socket is just inside the wall
+    for (const dz of [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2, 3, -3, 4, -4]) {
+      for (let t = 0; t <= 30; t += 0.25) { put(usb, q.x - ux * (L / 2 + t), q.y - uy * (L / 2 + t), q.z + dz); P.comps = placed.concat([usb]); if (E.isValid(P, usb)) { t0 = t; z0 = dz; break; } }
+      if (t0 != null) break;
+    }
+    if (t0 == null) { P.comps = saved; return []; }
+    usb.out = Math.abs(ux) >= Math.abs(uy) ? 'x' : 'y'; usb.portAt = true;
+    const out = [usb];
+    // the board: under the socket's back (top mount), or over it (bottom mount); the socket may step back up to 5 mm from the wall
+    // so it still sits on the board - the plug reaches it through the opening
+    let found = null;
+    if (pcb) {
+      orientBy(pcb, c => Math.abs(c.h - Math.min(c.w, c.d, c.h)));
+      const R = Math.max(pcb.w, pcb.d) / 2, px = -uy, py = ux;
+      for (let sb = 0; sb <= 16 && !found; sb += 0.5) for (const mnt of ['top', 'under']) {
+        if (found) break;
+        const cxu = q.x - ux * (L / 2 + t0 + sb), cyu = q.y - uy * (L / 2 + t0 + sb); put(usb, cxu, cyu, q.z + z0); P.comps = placed.concat([usb]); if (!E.isValid(P, usb)) continue;
+        const rear = { x: cxu - ux * (L / 2 - 2), y: cyu - uy * (L / 2 - 2) };
+        const holds = (cx, cy) => pcb.disc ? Math.hypot(rear.x - cx, rear.y - cy) <= Math.min(pcb.w, pcb.d) / 2 - 0.5 : Math.abs(rear.x - cx) <= pcb.w / 2 - 0.5 && Math.abs(rear.y - cy) <= pcb.d / 2 - 0.5;
+        const zb = mnt === 'top' ? usb.z - pcb.h : usb.z + usb.h;
+        for (let s = -R; s <= R && !found; s += 0.5) for (const o of [0, -3, 3, -6, 6, -10, 10]) {
+          const cx = rear.x - ux * s + px * o, cy = rear.y - uy * s + py * o; if (!holds(cx, cy)) continue;
+          put(pcb, cx, cy, 0); putZ(pcb, zb); P.comps = placed.concat([usb, pcb]); 
+          if (!E.isValid(P, pcb)) continue; if (violations(P.comps, pcb.uid).some(x => x.r.hard)) continue;
+          found = { mnt, sb, t0, u: snapC(usb), p: snapC(pcb) }; break;
+        }
+      }
+    }
+    P.comps = saved;
+    if (found) {
+      Object.assign(usb, found.u); Object.assign(pcb, found.p); out.push(pcb);
+      pcb.planWhy = found.mnt === 'top' ? { he: 'בגובה של נקודת החיבור לכבל - שקע ה-USB-C מולחם על הכרטיס, בקצה שפונה לפתח.', en: 'At the height of the cable port - the USB-C socket is soldered on the board, at the edge facing the opening.' } : { he: 'אין מקום לכרטיס מתחת לשקע, ולכן הוא מעליו - שקע ה-USB-C מולחם בצד התחתון של הכרטיס, מול הפתח.', en: 'There is no room for the board under the socket, so it is above it - the USB-C socket is soldered on its underside, facing the opening.' };
+    } else put(usb, q.x - ux * (L / 2 + t0), q.y - uy * (L / 2 + t0), q.z + z0);
+    usb.planWhy = found && found.sb > 0.4 ? { he: `מאחורי נקודת החיבור שסימנת, הפתח פונה החוצה. הוא ${f1(found.sb)} מ״מ פנימה מהדופן כדי לשבת על הכרטיס - יש לתכנן בדופן שקע מתאים לתקע.${found.sb > 3 ? ' הכרטיס לא מתקרב יותר לדופן בגובה הזה בגלל שיפוע הדפנות. כדי לקרב: כרטיס קטן יותר, או נקודת חיבור גבוהה יותר.' : ''}`, en: `Behind the port you marked, its opening facing out. It sits ${f1(found.sb)} mm in from the wall so it rests on the board - plan a matching recess in the wall for the plug.${found.sb > 3 ? ' The board cannot get closer to the wall at this height because the walls slope. To bring it closer: a smaller board, or a higher port.' : ''}` } : { he: 'בדיוק מאחורי נקודת החיבור שסימנת, צמוד לדופן מבפנים, והפתח שלו פונה החוצה - הכבל נכנס ישר לשקע.', en: 'Right behind the port you marked, against the inside of the wall, its opening facing out - the cable goes straight in.' };
+    return out;
+  }
   function autoArrange(quiet) {
     pushUndo();
     P.comps = allParts(); P.parked = [];
-    const all = P.comps.slice(), start = all.map(snapC); all.forEach(c => { delete c.packId; });
+    const all = P.comps.slice(), start = all.map(snapC); all.forEach(c => { delete c.packId; delete c.portAt; });
     const rank = c => (needsWall(c) ? 0 : 2) + (['batcyl', 'pouch', 'motor', 'heater'].includes(c.kind) ? 0 : 1);
-    const planned = c => planFor(c) ? (planFor(c).zone === 'main' ? 0 : 1) : 2;
-    let order = all.filter(c => !c.anchor).sort((a, b) => planned(a) - planned(b) || rank(a) - rank(b) || b.w * b.d * b.h - a.w * a.d * a.h), placed = [], best = null;
+    const planned = c => planFor(c) ? (planFor(c).zone === 'main' ? 0 : 1) : 2, seqOf = c => (planFor(c) && planFor(c).seq) || 0;
+    let order = all.filter(c => !c.anchor).sort((a, b) => planned(a) - planned(b) || seqOf(a) - seqOf(b) || rank(a) - rank(b) || b.w * b.d * b.h - a.w * a.d * a.h), placed = [], best = null;
     // a part that did not fit goes first in the next try (the parts it must keep away from then find room around it)
     for (let attempt = 0; attempt < 4; attempt++) {
       all.forEach((c, i) => Object.assign(c, JSON.parse(JSON.stringify(start[i]))));
@@ -3146,6 +3396,7 @@ ${text}`;
       all.filter(c => c.anchor).forEach(c => { P.comps = placed.concat([c]); if (placeAnchored(c)) placed.push(c); else failed.push(c); });
       const Z = productZones();
       const packed = new Set();
+      P.comps = all; placePortPair(placed).forEach(c => { packed.add(c); placed.push(c); });
       order.forEach(c => {
         if (packed.has(c)) return;
         c.planWhy = null; const pl = Z && planFor(c);
@@ -3200,6 +3451,10 @@ ${text}`;
     const v = STLD.vol, usable = (v.innerVol || 0), parts = allParts().reduce((a, c) => a + c.w * c.d * c.h, 0);
     if (!usable || !parts) return null;
     const fill = parts / usable;
+    if (P.parked.length && fill < 0.15) {
+      // the parts take a small share of the room: size is not what keeps them out - enlarging would only make them float
+      return { s: 1, grow: false, fill, roomy: true, why: T2(`הרכיבים תופסים רק ${Math.round(fill * 100)}% מהנפח הפנימי, כך שהגודל אינו הבעיה - הגדלה רק תשאיר אותם "צפים" בתוך המוצר. כדאי לבדוק את הכללים ואת מיקום הרכיבים שלא נכנסו.`, `The parts take only ${Math.round(fill * 100)}% of the inner volume, so size is not the issue - enlarging would only leave them floating inside. Check the rules and where the left-out parts should go.`) };
+    }
     if (P.parked.length) {
       let s = Math.cbrt(parts / (usable * 0.38));
       const I = E.interior(P.env), ext = [I.x1 - I.x0, I.y1 - I.y0, I.z1 - I.z0].sort((a, b) => a - b);
@@ -3241,7 +3496,7 @@ ${text}`;
     if (!STLD || !P.stl) return '';
     const fit = P.stl.fit || 1, n = P.parked.length, fr = n ? fitRec() : null;
     return `<div class="sizectl ${n ? '' : 'calm'}"><b>${T2('גודל המוצר', 'Product size')}</b> <bdi>${f1(STLD.W)}×${f1(STLD.D)}×${f1(STLD.H)} mm</bdi>
-      ${n ? `<small>${T2(`${n} רכיבים לא נכנסים בגודל הנוכחי. הגדלת המוצר משבצת אותם ברגע שיש להם מקום.`, `${n} parts do not fit at this size. Enlarging the product places them as soon as there is room.`)}</small>` : ''}
+      ${n ? `<small>${fr && fr.roomy ? esc(fr.why) : T2(`${n} רכיבים לא נכנסים בגודל הנוכחי. הגדלת המוצר משבצת אותם ברגע שיש להם מקום.`, `${n} parts do not fit at this size. Enlarging the product places them as soon as there is room.`)}</small>` : ''}
       <div class="row"><button class="small" data-sz="-0.05" title="${T2('הקטנה ב-5%', 'Shrink 5%')}">−</button><span class="pct">${Math.round(fit * 100)}%</span><button class="small" data-sz="0.05" title="${T2('הגדלה ב-5%', 'Enlarge 5%')}">+</button>
       ${fr && fr.grow ? `<button class="small primary" data-szfit="${fr.s}">${T2(`התאמה לרכיבים (${Math.round(fit * fr.s * 100)}%)`, `Fit the parts (${Math.round(fit * fr.s * 100)}%)`)}</button>` : ''}${fit !== 1 ? `<button class="small ghost" data-szfit="reset">${T2('גודל מקורי', 'Original size')}</button>` : ''}</div>
       <small>${T2('השינוי מותח את כל הצורה באופן אחיד.', 'The change scales the whole shape evenly.')}</small></div>`;
@@ -3270,7 +3525,7 @@ ${text}`;
     const attn = (P.parked.length ? 1 : 0) + (wr && Math.abs(wr.cur - wr.v) >= 0.15 ? 1 : 0);
     host.innerHTML = `<details class="recfold" ${UI.recOpen ? 'open' : ''}><summary>${T2('המלצות למעטפת: עובי דופן, גודל ומרכז כובד', 'Shell recommendations: wall, size and centre of gravity')}${attn ? `<i class="rdot">${attn}</i>` : ''}</summary>${sizeCtlHTML()}
       ${wr ? `<div class="note ${Math.abs(wr.cur - wr.v) < 0.15 ? 'ok' : ''}"><b>${T2('עובי דופן', 'Wall thickness')}</b> <span>${T2(`מומלץ ${wr.v} מ״מ (עכשיו ${f1(wr.cur)}).`, `Recommended ${wr.v} mm (now ${f1(wr.cur)}).`)}</span>${Math.abs(wr.cur - wr.v) >= 0.15 ? `<button class="small primary" id="applyWall">${T2('החלה', 'Apply')}</button>` : ' ✓'}<small>${esc(wr.why)}</small></div>` : ''}
-      ${fr && !fr.ok && !fr.grow ? `<div class="note warn"><b>${T2('גודל המוצר', 'Product size')}</b> <span>${fr.grow ? T2(`להגדיל פי ${fr.s} → ${f1(STLD.W * fr.s)}×${f1(STLD.D * fr.s)}×${f1(STLD.H * fr.s)} מ״מ.`, `Grow ×${fr.s} → ${f1(STLD.W * fr.s)}×${f1(STLD.D * fr.s)}×${f1(STLD.H * fr.s)} mm.`) : T2(`אפשר להקטין פי ${fr.s} → ${f1(STLD.W * fr.s)}×${f1(STLD.D * fr.s)}×${f1(STLD.H * fr.s)} מ״מ.`, `Can shrink ×${fr.s} → ${f1(STLD.W * fr.s)}×${f1(STLD.D * fr.s)}×${f1(STLD.H * fr.s)} mm.`)}</span><button class="small primary" id="applyFit">${T2('החלה', 'Apply')}</button><small>${esc(fr.why)} ${T2('השינוי מותח את כל הצורה באופן אחיד.', 'The change scales the whole shape evenly.')}</small></div>` : fr && fr.ok ? `<div class="note ok"><b>${T2('גודל המוצר', 'Product size')}</b> <span>${T2(`מתאים - הרכיבים תופסים ${Math.round(fr.fill * 100)}% מהנפח.`, `Fits - the parts take ${Math.round(fr.fill * 100)}% of the volume.`)} ✓</span></div>` : ''}
+      ${fr && !fr.ok && !fr.grow && !fr.roomy ? `<div class="note warn"><b>${T2('גודל המוצר', 'Product size')}</b> <span>${fr.grow ? T2(`להגדיל פי ${fr.s} → ${f1(STLD.W * fr.s)}×${f1(STLD.D * fr.s)}×${f1(STLD.H * fr.s)} מ״מ.`, `Grow ×${fr.s} → ${f1(STLD.W * fr.s)}×${f1(STLD.D * fr.s)}×${f1(STLD.H * fr.s)} mm.`) : T2(`אפשר להקטין פי ${fr.s} → ${f1(STLD.W * fr.s)}×${f1(STLD.D * fr.s)}×${f1(STLD.H * fr.s)} מ״מ.`, `Can shrink ×${fr.s} → ${f1(STLD.W * fr.s)}×${f1(STLD.D * fr.s)}×${f1(STLD.H * fr.s)} mm.`)}</span><button class="small primary" id="applyFit">${T2('החלה', 'Apply')}</button><small>${esc(fr.why)} ${T2('השינוי מותח את כל הצורה באופן אחיד.', 'The change scales the whole shape evenly.')}</small></div>` : fr && fr.ok ? `<div class="note ok"><b>${T2('גודל המוצר', 'Product size')}</b> <span>${T2(`מתאים - הרכיבים תופסים ${Math.round(fr.fill * 100)}% מהנפח.`, `Fits - the parts take ${Math.round(fr.fill * 100)}% of the volume.`)} ✓</span></div>` : ''}
       ${cgLine}</details>`;
     const fd = $('.recfold', host); if (fd) fd.ontoggle = () => { UI.recOpen = fd.open; };
     const aw = $('#applyWall'); if (aw) aw.onclick = () => { pushUndo(); P.env.wall = wr.v; applySTL(); keepPartsInside(); renderAll(); };
@@ -3355,6 +3610,8 @@ Write every text field in ${lang === 'he' ? 'Hebrew' : 'English'} only, in a pro
     c.kind = kind;
     meshLoad(c, raw);
     P.comps.push(c);
+    // before the layout step a new part waits beside the product, like an uploaded file; it is arranged when the layout begins
+    if (UI.stepNow < 3) { stagePart(c); ensureCam3d(true); UI.sel = c.uid; renderAll(); renderCompList(); toast(t('added') + nm(c) + T2(' · ממתין לסידור - יסודר בתוך המוצר בשלב הבא', ' · waiting - arranged inside the product in the next step'), 2600); return c; }
     { const Zq = productZones(), pl = Zq && planFor(c), oth = P.comps.filter(q => q !== c); if (pl && planSpot(c, oth, pl, Zq)) c.reasons = null; else if (!bestSpot(c, oth) && !placeWithOthersFixed(c)) parkOverflow([c.uid]); }
     if (P.flow.arrangeOk) P.flow.arrangeOk = false;
     UI.sel = c.uid; renderAll();
@@ -3364,7 +3621,7 @@ Write every text field in ${lang === 'he' ? 'Hebrew' : 'English'} only, in a pro
     const host = $('#partsAdd'); if (!host) return;
     const f = UI.pf || (UI.pf = { tab: 'file' }); if (f.tab === 'spec') f.tab = 'file';
     host.innerHTML = `<p class="lead">${T2('יש להוסיף כל רכיב שייכלל במוצר - כקובץ תלת-ממד או לפי מידות.', 'Add every part the product will contain - as a 3D file or by dimensions.')}</p>
-      <div class="seg pills addtabs"><button data-ptab="file" class="${f.tab === 'file' ? 'on' : ''}">${T2('קובץ STL / 3MF', 'STL / 3MF file')}</button><button data-ptab="dims" class="${f.tab === 'dims' ? 'on' : ''}">${T2('מידות', 'Dimensions')}</button></div>
+      <div class="seg pills addtabs"><button data-ptab="file" class="${f.tab === 'file' ? 'on' : ''}">${T2('קובץ STL / 3MF', 'STL / 3MF file')}</button><button data-ptab="dims" class="${f.tab === 'dims' ? 'on' : ''}">${T2('העלאת רכיב לפי מידות', 'Add a part by dimensions')}</button></div>
       <div id="addSpec" ${f.tab === 'spec' ? '' : 'hidden'}>
         <div class="field"><label>${T2('קישור לדף הרכיב', 'Link to the part page')} <span class="opt">${T2('לא חובה', 'optional')}</span></label><input id="psLink" type="url" placeholder="https://…" value="${esc(f.link || '')}"></div>
         <div class="field"><label>${T2('תמונת הרכיב', 'Picture of the part')} <span class="opt">${T2('מומלץ - לצורה מדויקת', 'recommended - for an accurate shape')}</span></label><label class="drop small"><input type="file" id="psImg" accept="image/*" multiple hidden><span class="drop-txt">${f.imgs && f.imgs.length ? `🖼 ${f.imgs.length} ${T2('תמונות', 'pictures')}` : T2('תמונה או צילום מסך של הרכיב', 'A picture or screenshot of the part')}</span></label></div>
@@ -3391,6 +3648,7 @@ Write every text field in ${lang === 'he' ? 'Hebrew' : 'English'} only, in a pro
       if (!STLD) { toast(t('compNeedProd'), 3000); return; }
       pushUndo(); const raw = KB.buildShape({ w: W, d: D, h: H, prims: KB.defaultShape(kind, W, D, H) });
       addMeshPart(name, raw, { kind, src: 'dims' });
+      ['#pdName', '#pdW', '#pdD', '#pdH'].forEach(s => { const el = $(s); if (el) el.value = ''; }); f.dname = '';
     };
   }
 
@@ -3475,7 +3733,7 @@ Take every size you can from the datasheet. If a size is not stated, estimate it
     if (!parts.length) { host.innerHTML = `<p class="hint">${T2('נדרשים רכיבים (שלב 3).', 'Parts are required (step 3).')}</p>`; if (acts) acts.innerHTML = ''; return; }
     const V = violations(), hard = V.filter(v => v.r.hard), soft = V.filter(v => !v.r.hard), R = rulesNow();
     const Zq = productZones(), FR = FRONT_OF();
-    const frontLine = Zq && FR && P.profile && P.profile.front ? `<div class="frontrow"><span>${esc(L2(FR.front))}: <b>${frontSideText(Zq)}</b></span><button class="small" data-mark="front">${UI.markMode === 'front' ? T2('לחצי על המוצר…', 'Click the product…') : T2('סימון מחדש', 'Mark again')}</button></div>` : '';
+    const frontLine = Zq && FR && FR.port ? `<div class="frontrow"><span>${T2('נקודת החיבור לכבל', 'The cable port')}: <b>${portNow() ? T2('סומנה', 'marked') : T2('לא סומנה', 'not marked')}</b></span><button class="small" data-mark="port">${UI.markMode === 'port' ? T2('לחצי על הנקודה…', 'Click the spot…') : portNow() ? T2('סימון מחדש', 'Mark again') : T2('סימון הנקודה', 'Mark the spot')}</button></div>` : Zq && FR && P.profile && P.profile.front ? `<div class="frontrow"><span>${esc(L2(FR.front))}: <b>${frontSideText(Zq)}</b></span><button class="small" data-mark="front">${UI.markMode === 'front' ? T2('לחצי על המוצר…', 'Click the product…') : T2('סימון מחדש', 'Mark again')}</button></div>` : '';
     const pfR = P.profile || {}, FmR = KB.FAMILIES[pfR.family] || KB.FAMILIES.generic, needsR = KB.PLANS[pfR.family] ? FmR.needs.map(n => L2(n)) : (pfR.needs || []);
     const reqBox = needsR.length ? `<div class="reqbox"><b>${T2('דרישות לסידור', 'Layout requirements')}</b><ul>${needsR.map(n => `<li>${esc(n)}</li>`).join('')}</ul><small>${T2('הרכיבים מוקמו לפי הדרישות האלה. אפשר להזיז אותם בחופשיות.', 'The parts were placed by these requirements. Move them freely.')}</small></div>` : '';
     host.innerHTML = `<div class="stephead"><b>${T2('סידור הרכיבים', 'Part layout')}</b>${P.flow.arrangeOk ? `<span class="okpill">✓ ${T2('אושר', 'Approved')}</span>` : ''}</div>${reqBox}${frontLine}
@@ -3560,7 +3818,7 @@ Take every size you can from the datasheet. If a size is not stated, estimate it
   // every step ends with the same two buttons: back to the previous step, and Continue
   const STEP_MISSING = [
     () => [!(STLD) && T2('קובץ המוצר, או מודל מסקיצה ומידות', 'the product file, or a model from a sketch and sizes'), String(P.desc || '').trim().length < 10 && T2('תיאור המוצר', 'a product description'), !matOk() && T2('חומר', 'a material')].filter(Boolean),
-    () => [!P.profile && T2('ניתוח המוצר', 'the product analysis'), P.profile && P.profile.status !== 'busy' && FRONT_OF() && productZones() && !P.profile.front && T2(`אישור הכיוון (${L2(FRONT_OF().front)})`, `approving the direction (${L2(FRONT_OF().front)})`)].filter(Boolean),
+    () => [!P.profile && T2('ניתוח המוצר', 'the product analysis'), needBase() && !(P.stl && P.stl.baseSet) && T2('סימון הבסיס', 'marking the base'), P.profile && P.profile.status !== 'busy' && FRONT_OF() && productZones() && (FRONT_OF().port ? !portNow() : !P.profile.front) && (FRONT_OF().port ? T2('סימון נקודת החיבור לכבל', 'marking the cable port') : T2(`אישור הכיוון (${L2(FRONT_OF().front)})`, `approving the direction (${L2(FRONT_OF().front)})`))].filter(Boolean),
     () => [!allParts().some(c => c.meshId && !meshMissing(c)) && T2('לפחות רכיב אחד', 'at least one part')].filter(Boolean),
     () => [P.parked.some(c => !c.staged) && T2('רכיבים שלא נכנסו למוצר', 'parts that do not fit'), fixNotes().some(n => n.sev === 'bad') && T2('תיקון ההערות האדומות', 'fixing the red notes')].filter(Boolean),
     () => []
@@ -3943,7 +4201,7 @@ PROJECT STATE: ${chatContext()}`;
     catch (e) { toast(t('dlBlocked'), 4000); }
   }
   const safe = s => String(s || 'tochen').replace(/[^\w֐-׿.-]+/g, '-').replace(/-+/g, '-').slice(0, 60);
-  function partTris(c) { const faces = []; R3.worldPrims(c, !!c.face && outSign(c) < 0).forEach(p => R3.facesOf(p, faces)); return STL.trisFromFaces(faces); }
+  function partTris(c) { const faces = []; R3.worldPrims(c, !!c.face && !c.portAt && outSign(c) < 0).forEach(p => R3.facesOf(p, faces)); return STL.trisFromFaces(faces); }
   function toF32(pts) { const f = new Float32Array(pts.length * 3); pts.forEach((p, i) => { f[i * 3] = p.x; f[i * 3 + 1] = p.y; f[i * 3 + 2] = p.z; }); return f; }
   function concatF32(list) { const n = list.reduce((s, a) => s + a.length, 0), o = new Float32Array(n); let k = 0; list.forEach(a => { o.set(a, k); k += a.length; }); return o; }
   function shellTris() {
@@ -3981,21 +4239,12 @@ PROJECT STATE: ${chatContext()}`;
   const stlFile = (name, f32) => download(safe(P.name) + '-' + name + '.stl', new Blob([STL.stlBinary(f32, P.name)], { type: 'model/stl' }));
   $('#tShellView').onclick = () => toggleShellView();
   $('#xShowShell').onclick = () => { toggleShellView(true); if (UI.view !== 'all') { UI.view = 'all'; $$('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === UI.view)); renderViews(); } };
-  $('#xStlParts').onclick = () => { if (!P.comps.length) { toast(t('noParts2')); return; } stlFile('parts', partsF32()); };
   $('#xStlShell').onclick = () => { if (!ensureShell()) { toast(t('noParts2')); return; } const x = $('#xExplode').checked; stlFile('shell-and-plastics', concatF32([housingF32(x), innerF32(x)])); };
   $('#xStlInner').onclick = () => { if (!ensureShell()) { toast(t('noParts2')); return; } stlFile('inner-shell-and-parts', concatF32([innerF32(false), partsF32()])); };
   $('#xStlAll').onclick = () => { if (!STLD) { toast(t('compNeedProd')); return; } stlFile('shell-and-parts', concatF32([housingF32(false), P.comps.length ? partsF32() : new Float32Array(0)])); };
-  const partFile = (c, i) => ({ name: `${String(i + 1).padStart(2, '0')}-${safe(nm(c)) || 'part'}.stl`, data: STL.stlBinary(toF32(partTris(c)), c.en || 'part') });
-  $('#xStlEach').onclick = () => {
-    if (!P.comps.length) { toast(t('noParts2')); return; }
-    download(safe(P.name) + '-parts.zip', STL.zip(P.comps.map(partFile)));
-  };
   $('#xStlBody').onclick = () => { if (!STLD) { toast(t('compNeedProd')); return; } stlFile('body-wall-' + String(P.env.wall).replace('.', '_') + 'mm', housingF32(false)); };
-  function renderXParts() {
-    const host = $('#xPartsList'); if (!host) return;
-    host.innerHTML = P.comps.map((c, i) => `<button class="ghost" data-xpart="${c.uid}">⇩ ${esc(nm(c))} <small>.stl</small></button>`).join('');
-  }
-  document.addEventListener('click', e => { const b = e.target.closest('[data-xpart]'); if (!b) return; const i = P.comps.findIndex(c => c.uid === b.dataset.xpart); if (i < 0) return; const f = partFile(P.comps[i], i); download(safe(P.name) + '-' + f.name, new Blob([f.data], { type: 'model/stl' })); });
+  function renderXParts() {}
+
 
   $('#xReport').onclick = openReport;
   function reportDoc(body) {
@@ -4020,7 +4269,7 @@ PROJECT STATE: ${chatContext()}`;
   const APP_URL = 'https://claude.ai/artifact/9qi2QLXBFacUXvARBL5gCw';
   function waText() {
     const pf = P.profile || {}, F = KB.FAMILIES[pf.family] || KB.FAMILIES.generic, env = P.env, n = allParts().length;
-    return [`*${P.name || t('untitled')}* - ${T2('סיכום התהליך', 'process summary')}`, `${pf.name || (lang === 'he' ? F.he : F.en)} · ${f1(env.W)}×${f1(env.D)}×${f1(env.H)} ${T2('מ״מ', 'mm')} · ${n} ${T2('רכיבים', 'parts')}`, '', `${T2('נבנה ב„Make it fit”', 'Made with Make it fit')}: ${APP_URL}`].join('\n');
+    return [`*${P.name || t('untitled')}* - ${T2('סיכום תהליך העבודה', 'process summary')}`, `${pf.name || (lang === 'he' ? F.he : F.en)} · ${f1(env.W)}×${f1(env.D)}×${f1(env.H)} ${T2('מ״מ', 'mm')} · ${n} ${T2('רכיבים', 'parts')}`, '', `${T2('נבנה ב„Make it fit”', 'Made with Make it fit')}: ${APP_URL}`].join('\n');
   }
   const shareWa = () => openLink('https://wa.me/?text=' + encodeURIComponent(waText()));
   const shareMail = () => openLink('mailto:?subject=' + encodeURIComponent(t('shareSubj') + (P.name || t('untitled'))) + '&body=' + encodeURIComponent(shareText(false)));
@@ -4113,7 +4362,7 @@ PROJECT STATE: ${chatContext()}`;
       const e = P.env, m = Math.max(e.W, e.D, e.H);
       const cam = { yaw: -1.05, pitch: 0.4, dist: m * 2.25 + 30, tx: e.W / 2, ty: e.D / 2, tz: e.H / 2, fov: 32 };
       primCache = null;
-      R3.draw3D(cv.getContext('2d'), w, h, P, cam, { prims: allPrims(), stl: stlDisp(), stlEdge: STLD.tris && STLD.tris.length / 9 < 300000 ? STLD.tris : null, noShell: false, dpr: 2, gizmo: false, noFloor: true, still: true });
+      R3.draw3D(cv.getContext('2d'), w, h, P, cam, { prims: allPrims(), stl: stlDisp(), stlFull: STLD.tris || null, stlEdge: STLD.tris && STLD.tris.length / 9 < 300000 ? STLD.tris : null, noShell: false, dpr: 2, gizmo: false, noFloor: true, still: true });
       primCache = null;
       // transparent: the product alone, clear with its parts inside, on whatever card it sits
       return cv.toDataURL('image/png');
@@ -4134,7 +4383,7 @@ PROJECT STATE: ${chatContext()}`;
         P = migrate(JSON.parse(JSON.stringify(rec.data))); restoreMeshes();
         STLRAW = STL.parseSTL(bufFromB64(P.stl.b64));
         const scale = { mm: 1, cm: 10, in: 25.4, m: 1000 }[P.stl.unit || 'mm'] * (P.stl.fit || 1);
-        STLD = STL.load(STLRAW, { scale, rx: P.stl.rx, ry: P.stl.ry, rz: P.stl.rz, wall: P.env.wall }); E.setSTL(STLD);
+        STLD = STL.load(STLRAW, { scale, rx: P.stl.rx, ry: P.stl.ry, rz: P.stl.rz, R: P.stl.R || null, wall: P.env.wall }); E.setSTL(STLD);
         Object.assign(P.env, { shape: 'stl', W: STLD.W, D: STLD.D, H: STLD.H });
         ensureColors();
         const th = productThumb();
@@ -4399,5 +4648,5 @@ Rules: origin at the min corner of the box; for a cylinder x/y/z is the centre o
   renderProductPanel();
   renderQuestions('done');
   fetch('api/health').then(r => r.ok ? r.json() : null).then(j => { UI.aiAvail = !!(j && j.ai); }).catch(() => { UI.aiAvail = false; });
-  window.__tochen = { P: () => P, UI, E, getShell, renderAll: () => renderAll(), zones: () => productZones(), drawNow: () => renderViewsNow() };
+  window.__tochen = { P: () => P, UI, E, getShell, renderAll: () => renderAll(), zones: () => productZones(), drawNow: () => renderViewsNow(), usable: (x, y, z) => usableAt(x, y, z), stld: () => STLD, applyBase: n => applyBase(n), wall: c => wallInfo(c) };
 })();

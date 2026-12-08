@@ -21,13 +21,15 @@
   }
   // scale (unit), rotate in 90° steps around X then Y, then move so the minimum corner is at 0
   function prepare(raw, opt) {
-    const s = opt.scale || 1, rx = (opt.rx || 0) % 4, ry = (opt.ry || 0) % 4, rz = (opt.rz || 0) % 4;
+    // R: a free turn (3x3, row by row) after the quarter turns - set when the designer picks the face the product stands on
+    const R = opt.R || null, s = opt.scale || 1, rx = (opt.rx || 0) % 4, ry = (opt.ry || 0) % 4, rz = (opt.rz || 0) % 4;
     const t = new Float32Array(raw.length);
     for (let i = 0; i < raw.length; i += 3) {
       let x = raw[i] * s, y = raw[i + 1] * s, z = raw[i + 2] * s;
       for (let k = 0; k < rx; k++) { const ny = -z, nz = y; y = ny; z = nz; }
       for (let k = 0; k < ry; k++) { const nx = z, nz = -x; x = nx; z = nz; }
       for (let k = 0; k < rz; k++) { const nx = -y, ny = x; x = nx; y = ny; }
+      if (R) { const a = R[0] * x + R[1] * y + R[2] * z, b = R[3] * x + R[4] * y + R[5] * z, c = R[6] * x + R[7] * y + R[8] * z; x = a; y = b; z = c; }
       t[i] = x; t[i + 1] = y; t[i + 2] = z;
     }
     let mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
@@ -51,15 +53,54 @@
       const st = Math.max(1, Math.ceil(L / (res * 0.5)));
       for (let i = 0; i <= st; i++) for (let j = 0; j <= st - i; j++) { const u = i / st, v = j / st; mark(ax + (bx - ax) * u + (cx - ax) * v, ay + (by - ay) * u + (cy - ay) * v, az + (bz - az) * u + (cz - az) * v); }
     }
-    // flood the outside from the padded border; everything not reached is inside the product
-    const outside = new Uint8Array(N), q = new Int32Array(N); let qh = 0, qt = 0;
-    const push = p => { if (!outside[p] && !surf[p]) { outside[p] = 1; q[qt++] = p; } };
-    push(0);
-    while (qh < qt) {
-      const p = q[qh++], i = p % nx, j = ((p / nx) | 0) % ny, k = (p / (nx * ny)) | 0;
-      if (i > 0) push(p - 1); if (i < nx - 1) push(p + 1);
-      if (j > 0) push(p - nx); if (j < ny - 1) push(p + nx);
-      if (k > 0) push(p - nx * ny); if (k < nz - 1) push(p + nx * ny);
+    // flood the outside from the padded border; everything not reached is inside the product.
+    // A product with openings (a charging port, a grille, a slot) would let the flood into its cavity, so the flood is run
+    // with a 'fat' probe that cannot pass openings narrower than 2r, then grown back by r to reach the outer surface again
+    const flood = (block) => {
+      const out = new Uint8Array(N), q = new Int32Array(N); let qh = 0, qt = 0;
+      const push = p => { if (!out[p] && !block[p]) { out[p] = 1; q[qt++] = p; } };
+      for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) if (i === 0 || j === 0 || k === 0 || i === nx - 1 || j === ny - 1 || k === nz - 1) push(idx(i, j, k));
+      while (qh < qt) {
+        const p = q[qh++], i = p % nx, j = ((p / nx) | 0) % ny, k = (p / (nx * ny)) | 0;
+        if (i > 0) push(p - 1); if (i < nx - 1) push(p + 1);
+        if (j > 0) push(p - nx); if (j < ny - 1) push(p + nx);
+        if (k > 0) push(p - nx * ny); if (k < nz - 1) push(p + nx * ny);
+      }
+      return out;
+    };
+    // a box-shaped grow by r cells (three 1D passes with a running count)
+    const grow = (src, r) => {
+      let a = src, b = new Uint8Array(N);
+      const pass = (len, stride, lines) => {
+        b = new Uint8Array(N);
+        lines((base) => { let cnt = 0; for (let t = 0; t < Math.min(r, len); t++) cnt += a[base + t * stride];
+          for (let t = 0; t < len; t++) { if (t + r < len) cnt += a[base + (t + r) * stride]; if (t - r - 1 >= 0) cnt -= a[base + (t - r - 1) * stride]; if (cnt > 0) b[base + t * stride] = 1; } });
+        a = b;
+      };
+      pass(nx, 1, f => { for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) f(idx(0, j, k)); });
+      pass(ny, nx, f => { for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) f(idx(i, 0, k)); });
+      pass(nz, nx * ny, f => { for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) f(idx(i, j, 0)); });
+      return a;
+    };
+    // how much a closed product would hold: cells that see the product's skin in at least 5 of the 6 directions
+    let enclosed = 0;
+    {
+      const seen = new Uint8Array(N);
+      const scan = (len, stride, lines) => lines(base => { let f = 0; for (let t = 0; t < len; t++) { const p = base + t * stride; if (surf[p]) f = 1; else if (f) seen[p]++; } f = 0; for (let t = len - 1; t >= 0; t--) { const p = base + t * stride; if (surf[p]) f = 1; else if (f) seen[p]++; } });
+      scan(nx, 1, f => { for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) f(idx(0, j, k)); });
+      scan(ny, nx, f => { for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) f(idx(i, 0, k)); });
+      scan(nz, nx * ny, f => { for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) f(idx(i, j, 0)); });
+      for (let p = 0; p < N; p++) if (seen[p] >= 5) enclosed++;
+    }
+    let outside = flood(surf), closedR = 0;
+    { let inner = 0; for (let p = 0; p < N; p++) if (!outside[p] && !surf[p]) inner++;
+      if (enclosed > 0 && inner < enclosed * 0.6) {
+        for (const mm of [2, 3.5, 5, 8, 12, 18, 26]) {
+          const r = Math.max(1, Math.round(mm / res)), O = grow(flood(grow(surf, r)), r);
+          let n = 0; for (let p = 0; p < N; p++) { if (surf[p]) O[p] = 0; if (!O[p] && !surf[p]) n++; }
+          if (n >= enclosed * 0.6) { outside = O; closedR = mm; break; }
+        }
+      }
     }
     const inside = new Uint8Array(N); let insideCount = 0;
     for (let p = 0; p < N; p++) if (!outside[p]) { inside[p] = 1; insideCount++; }
@@ -94,7 +135,7 @@
     const c3 = res * res * res;
     return {
       res, nx, ny, nz, ox, oy, oz, inside, usable, boxInside,
-      innerVol: usableCount * c3, outerVol: insideCount * c3, shellVol: (insideCount - usableCount) * c3,
+      closedR, innerVol: usableCount * c3, outerVol: insideCount * c3, shellVol: (insideCount - usableCount) * c3,
       shellCentroid: sc ? { x: ox + (sx / sc + 0.5) * res, y: oy + (sy / sc + 0.5) * res, z: oz + (sz / sc + 0.5) * res } : { x: W / 2, y: D / 2, z: H / 2 },
       ok: usableCount > 0
     };

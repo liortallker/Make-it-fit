@@ -114,7 +114,39 @@
   function setSTL(v) { STLV = v; }
   const isSTL = env => env.shape === 'stl' && STLV && STLV.vol;
   function insideEnv(c, env, tol = 0.01) {
-    if (isSTL(env)) return STLV.vol.boxInside(c.x, c.y, c.z, c.x + c.w, c.y + c.d, c.z + c.h);
+    if (isSTL(env)) {
+      const bi = STLV.vol.boxInside;
+      if (c.rot && Math.abs(c.rot.a % 90) > 0.5 && c.rot.u && c.rot.v) {
+        // a part turned at an angle: its true outline as thin strips, not the bigger square around it
+        const [u, v] = PLANE[c.rot.ax], A = c.rot.a * Math.PI / 180, co = Math.cos(A), si = Math.sin(A);
+        const lo = { x: c.x, y: c.y, z: c.z }, S = { x: c.w, y: c.d, z: c.h }, cu = lo[u] + S[u] / 2, cv = lo[v] + S[v] / 2, N = 8;
+        const long = c.rot.u >= c.rot.v, Ls = long ? c.rot.u : c.rot.v, Ws = long ? c.rot.v : c.rot.u;
+        for (let i = 0; i < N; i++) {
+          const s0 = -Ls / 2 + Ls * i / N, s1 = s0 + Ls / N; let mu0 = Infinity, mu1 = -Infinity, mv0 = Infinity, mv1 = -Infinity;
+          [[s0, -Ws / 2], [s0, Ws / 2], [s1, -Ws / 2], [s1, Ws / 2]].forEach(([p, q]) => {
+            const lu = long ? p : q, lv = long ? q : p, wu = cu + lu * co - lv * si, wv = cv + lu * si + lv * co;
+            mu0 = Math.min(mu0, wu); mu1 = Math.max(mu1, wu); mv0 = Math.min(mv0, wv); mv1 = Math.max(mv1, wv);
+          });
+          const b0 = Object.assign({}, lo), b1 = { x: c.x + c.w, y: c.y + c.d, z: c.z + c.h };
+          b0[u] = mu0; b1[u] = mu1; b0[v] = mv0; b1[v] = mv1;
+          if (!bi(b0.x, b0.y, b0.z, b1.x, b1.y, b1.z)) return false;
+        }
+        return true;
+      }
+      if (!c.disc) return bi(c.x, c.y, c.z, c.x + c.w, c.y + c.d, c.z + c.h);
+      // a round flat part: its round outline, as strips, not the corners of its box
+      const S = { x: c.w, y: c.d, z: c.h }, th = ['x', 'y', 'z'].reduce((p, k) => S[k] < S[p] ? k : p, 'x'), [u, v] = ['x', 'y', 'z'].filter(k => k !== th);
+      if (Math.abs(S[u] - S[v]) > Math.max(S[u], S[v]) * 0.06) return bi(c.x, c.y, c.z, c.x + c.w, c.y + c.d, c.z + c.h);
+      const lo = { x: c.x, y: c.y, z: c.z }, R = S[u] / 2, Rv = S[v] / 2, cu = lo[u] + R, cv = lo[v] + Rv, N = 10;
+      for (let i = 0; i < N; i++) {
+        const a0 = -R + 2 * R * i / N, a1 = a0 + 2 * R / N, e = a0 < 0 && a1 > 0 ? 0 : Math.min(Math.abs(a0), Math.abs(a1));   // the widest chord within the strip
+        const hw = Rv * Math.sqrt(Math.max(0, 1 - (e / R) ** 2)) * 0.98; if (hw <= 0.3) continue;
+        const b0 = Object.assign({}, lo), b1 = { x: c.x + c.w, y: c.y + c.d, z: c.z + c.h };
+        b0[u] = cu + a0; b1[u] = cu + a1; b0[v] = cv - hw; b1[v] = cv + hw;
+        if (!bi(b0.x, b0.y, b0.z, b1.x, b1.y, b1.z)) return false;
+      }
+      return true;
+    }
     const I = interior(env);
     if (c.z < I.z0 - tol || c.z + c.h > I.z1 + tol) return false;
     if (env.shape === 'cyl') {
@@ -615,7 +647,7 @@
 
     // 3. access to outer faces
     cs.forEach(c => {
-      if (!c.face) return;
+      if (!c.face || c.portAt) return;   // a socket set behind the port the designer marked
       const tf = touchedFaces(c, env);
       const facing = tf.filter(f => FACES[f].axis === c.out);
       if (!facing.length) {

@@ -336,6 +336,7 @@
   // which is slower than drawing on the page directly - then the card paths are not used
   let HW = null;
   function hwGL() {
+    if (g.TOCHEN_FORCE_GL) return true;
     if (HW !== null) return HW;
     try {
       const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return (HW = false);
@@ -435,6 +436,114 @@
      pass 2 turns them into the picture - the light glass tint, the fine edges and the bold outer contour - with no read-back
      to the page, so turning the product costs almost nothing however heavy the file ── */
   const PR = { gl: null, failed: false, buf: new WeakMap() };
+  /* ── the product's real edges, like a CAD drawing: worked out once per mesh from its own triangles ──
+     An edge is drawn where the two faces that share it meet at a clear angle (or where only one face has it - an open
+     rim). Flat faces split into triangles, and the facets of a round surface, meet at small angles and are not drawn.
+     Done once in the background; until then the picture uses the per-pixel lines. */
+  // while the view turns without a graphics card: dense parts are painted here from their whole, unchanged triangles into a
+  // small picture with a depth test (each pixel the nearest surface, lit by its facing) - fast for any number of triangles
+  function rasterParts(ps, C, ctx, opt) {
+    const cv = ctx.canvas, tr = ctx.getTransform(), sc = Math.min(1, Math.sqrt(4.5e5 / (cv.width * cv.height))), W2 = Math.max(2, Math.round(cv.width * sc)), H2 = Math.max(2, Math.round(cv.height * sc));
+    const Z = new Float32Array(W2 * H2).fill(Infinity), img = new ImageData(W2, H2), O = img.data;
+    const PX = C.pos.x, PY = C.pos.y, PZ = C.pos.z, fx = C.f.x, fy = C.f.y, fz = C.f.z, rx = C.r.x, ry = C.r.y, rz = C.r.z, ux = C.u.x, uy = C.u.y, uz = C.u.z, foc = C.foc;
+    const SX = tr.a * sc, SY = tr.d * sc, OX = tr.e * sc, OY = tr.f * sc, L = C.L;
+    const V = new Float32Array(9), W = new Float32Array(9);
+    ps.forEach(p => {
+      const T = p.tris, o = p.off, base = rgb(p.c), S = p.split, c2 = S ? rgb(S.c2) : null, hot = opt.sevMap && opt.sevMap[p.uid] === 3, sel = p.uid === opt.sel || (opt.hl || []).includes(p.uid);
+      let co = 1, si = 0, u = null, v = null; if (p.xf) { [u, v] = PLANE[p.xf.ax]; co = Math.cos(p.xf.a); si = Math.sin(p.xf.a); }
+      for (let q = 0; q < T.length; q += 9) {
+        for (let k = 0; k < 3; k++) {
+          let x = T[q + k * 3] + o.x, y = T[q + k * 3 + 1] + o.y, z = T[q + k * 3 + 2] + o.z;
+          if (p.xf) { const P0 = { x, y, z }, a0 = P0[u] - p.xf.c[u], b0 = P0[v] - p.xf.c[v]; P0[u] = p.xf.c[u] + a0 * co - b0 * si; P0[v] = p.xf.c[v] + a0 * si + b0 * co; x = P0.x; y = P0.y; z = P0.z; }
+          W[k * 3] = x; W[k * 3 + 1] = y; W[k * 3 + 2] = z;
+          const vx = x - PX, vy = y - PY, vz = z - PZ, zc = vx * fx + vy * fy + vz * fz, zz = zc > 1 ? zc : 1;
+          V[k * 3] = (C.w2 + foc * (vx * rx + vy * ry + vz * rz) / zz) * SX + OX; V[k * 3 + 1] = (C.h2 - foc * (vx * ux + vy * uy + vz * uz) / zz) * SY + OY; V[k * 3 + 2] = zc;
+        }
+        if (V[2] < 2 || V[5] < 2 || V[8] < 2) continue;
+        const x0 = V[0], y0 = V[1], x1 = V[3], y1 = V[4], x2 = V[6], y2 = V[7];
+        const area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0); if (Math.abs(area) < 1e-9) continue;
+        // the light on this face (either side, as seen)
+        const e1x = W[3] - W[0], e1y = W[4] - W[1], e1z = W[5] - W[2], e2x = W[6] - W[0], e2y = W[7] - W[1], e2z = W[8] - W[2];
+        let nx = e1y * e2z - e1z * e2y, ny = e1z * e2x - e1x * e2z, nz = e1x * e2y - e1y * e2x; const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+        if (nx * (PX - W[0]) + ny * (PY - W[1]) + nz * (PZ - W[2]) < 0) { nx = -nx; ny = -ny; nz = -nz; }
+        const lam = Math.max(0, nx * L.x + ny * L.y + nz * L.z), k = 0.45 + 0.62 * lam;
+        const col = S && (W[S.ax === 'x' ? 0 : S.ax === 'y' ? 1 : 2] + W[S.ax === 'x' ? 3 : S.ax === 'y' ? 4 : 5] + W[S.ax === 'x' ? 6 : S.ax === 'y' ? 7 : 8]) / 3 > o[S.ax] + S.at ? c2 : base;
+        let R = col[0] * k, G = col[1] * k, B = col[2] * k;
+        if (hot) { R = R * 0.82 + 215 * 0.18; G = G * 0.82 + 38 * 0.18; B = B * 0.82 + 61 * 0.18; } else if (sel) { R = R * 0.84 + 255 * 0.16; G = G * 0.84 + 107 * 0.16; B = B * 0.84 + 53 * 0.16; }
+        R = R > 255 ? 255 : R | 0; G = G > 255 ? 255 : G | 0; B = B > 255 ? 255 : B | 0;
+        const minX = Math.max(0, Math.floor(Math.min(x0, x1, x2))), maxX = Math.min(W2 - 1, Math.ceil(Math.max(x0, x1, x2))), minY = Math.max(0, Math.floor(Math.min(y0, y1, y2))), maxY = Math.min(H2 - 1, Math.ceil(Math.max(y0, y1, y2)));
+        if (minX > maxX || minY > maxY) continue;
+        const z0 = V[2], z1 = V[5], z2 = V[8], ia = 1 / area, ax = (y1 - y2) * ia, ay = (x2 - x1) * ia, ac = (x1 * y2 - x2 * y1) * ia, bx = (y2 - y0) * ia, by = (x0 - x2) * ia, bc = (x2 * y0 - x0 * y2) * ia;
+        if (maxX === minX && maxY === minY) { const kk = minY * W2 + minX, zz = (z0 + z1 + z2) / 3; if (zz < Z[kk]) { Z[kk] = zz; const i = kk * 4; O[i] = R; O[i + 1] = G; O[i + 2] = B; O[i + 3] = 255; } continue; }
+        for (let y = minY; y <= maxY; y++) {
+          const Yc = y + 0.5; let X = minX + 0.5, w0 = ax * X + ay * Yc + ac, w1 = bx * X + by * Yc + bc, kk = y * W2 + minX;
+          for (let x = minX; x <= maxX; x++, kk++, w0 += ax, w1 += bx) {
+            const w2 = 1 - w0 - w1; if (w0 < -0.02 || w1 < -0.02 || w2 < -0.02) continue;
+            const zz = w0 * z0 + w1 * z1 + w2 * z2; if (zz < Z[kk]) { Z[kk] = zz; const i = kk * 4; O[i] = R; O[i + 1] = G; O[i + 2] = B; O[i + 3] = 255; }
+          }
+        }
+      }
+    });
+    const c = document.createElement('canvas'); c.width = W2; c.height = H2; c.getContext('2d').putImageData(img, 0, 0); return c;
+  }
+  const LITEP = new WeakMap();
+  function litePart(t) {
+    let l = LITEP.get(t); if (l) return l;
+    const S = g.TOCHEN_STL; l = S && S.decimate ? Float32Array.from(S.decimate(t, 70, 6000)) : t;
+    if (l !== t) { // the light copy keeps every face turned outward (from the part's middle), so none of it is skipped as a back face
+      let cx = 0, cy = 0, cz = 0; const n = l.length / 3; for (let i = 0; i < l.length; i += 3) { cx += l[i]; cy += l[i + 1]; cz += l[i + 2]; } cx /= n; cy /= n; cz /= n;
+      for (let q = 0; q < l.length; q += 9) {
+        const ux = l[q + 3] - l[q], uy = l[q + 4] - l[q + 1], uz = l[q + 5] - l[q + 2], vx = l[q + 6] - l[q], vy = l[q + 7] - l[q + 1], vz = l[q + 8] - l[q + 2];
+        const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, mx = (l[q] + l[q + 3] + l[q + 6]) / 3 - cx, my = (l[q + 1] + l[q + 4] + l[q + 7]) / 3 - cy, mz = (l[q + 2] + l[q + 5] + l[q + 8]) / 3 - cz;
+        if (nx * mx + ny * my + nz * mz < 0) for (let k = 0; k < 3; k++) { const a = l[q + 3 + k]; l[q + 3 + k] = l[q + 6 + k]; l[q + 6 + k] = a; }
+      }
+    }
+    LITEP.set(t, l); return l;
+  }
+  const FEAT = new WeakMap();
+  function featEdges(T) {
+    const nT = (T.length / 9) | 0; if (!nT) return new Float32Array(0);
+    const F = T instanceof Float32Array ? T : new Float32Array(T), U = new Uint32Array(F.buffer, F.byteOffset, F.length);
+    // shared corners: the same three numbers, bit for bit
+    let cap = 1; while (cap < nT * 3 * 1.6) cap <<= 1; const mask = cap - 1, vt = new Int32Array(cap).fill(-1), vid = new Int32Array(nT * 3); let nV = 0;
+    for (let v = 0; v < nT * 3; v++) {
+      const a = U[v * 3], b = U[v * 3 + 1], c = U[v * 3 + 2]; let h = (Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(c, 83492791)) & mask;
+      for (;;) { const s = vt[h]; if (s < 0) { vt[h] = v; vid[v] = nV++; break; } if (U[s * 3] === a && U[s * 3 + 1] === b && U[s * 3 + 2] === c) { vid[v] = vid[s]; break; } h = (h + 1) & mask; }
+    }
+    const N = new Float32Array(nT * 3);
+    for (let t = 0, q = 0; t < nT; t++, q += 9) { const ux = F[q + 3] - F[q], uy = F[q + 4] - F[q + 1], uz = F[q + 5] - F[q + 2], wx = F[q + 6] - F[q], wy = F[q + 7] - F[q + 1], wz = F[q + 8] - F[q + 2]; const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx, L = Math.hypot(nx, ny, nz); if (L > 1e-12) { N[t * 3] = nx / L; N[t * 3 + 1] = ny / L; N[t * 3 + 2] = nz / L; } }
+    // the edge table (two whole numbers per key - lighter than one long one)
+    let ec = 1; while (ec < nT * 1.5 * 1.4) ec <<= 1; const em = ec - 1, EA = new Int32Array(ec).fill(-1), EB = new Int32Array(ec), E1 = new Int32Array(ec), E2 = new Int32Array(ec).fill(-1), EC = new Uint8Array(ec), EV = new Int32Array(ec);
+    for (let t = 0; t < nT; t++) for (let e = 0; e < 3; e++) {
+      const va = vid[t * 3 + e], vb = vid[t * 3 + (e + 1) % 3]; if (va === vb) continue;
+      const lo = va < vb ? va : vb, hi = va < vb ? vb : va; let h = (Math.imul(lo, 2654435761) ^ Math.imul(hi, 40503)) & em;
+      for (;;) { if (EA[h] < 0) { EA[h] = lo; EB[h] = hi; E1[h] = t; EC[h] = 1; EV[h] = t * 3 + e; break; } if (EA[h] === lo && EB[h] === hi) { if (EC[h] < 3) EC[h]++; if (EC[h] === 2) E2[h] = t; break; } h = (h + 1) & em; }
+    }
+    const dotOf = h => { if (EC[h] !== 2) return -2; const a = E1[h] * 3, b = E2[h] * 3; if (!(N[a] || N[a + 1] || N[a + 2]) || !(N[b] || N[b + 1] || N[b + 2])) return 1; return N[a] * N[b] + N[a + 1] * N[b + 1] + N[a + 2] * N[b + 2]; };
+    // an edge where the faces meet at more than ~37°. Only a mesh that is mostly bumps (a scan, a voxel model) gets a higher bar,
+    // and never above ~53°, so the real corners of a shape (a dodecahedron's ~63°) always stay
+    let nE = 0, nB = 0, nF = 0; for (let h = 0; h < ec; h++) { if (EA[h] < 0) continue; nE++; const d = dotOf(h); if (d === -2) nB++; if (d < 0.8) nF++; }
+    // most edges open (the file's faces do not share their corners): the edges cannot be read from it - use the per-pixel lines
+    if (nB > nE * 0.3) return null;
+    const thr = nF > nE * 0.35 ? 0.6 : 0.8;
+    // a rounded edge (a fillet): a band of narrow faces between two wide ones. Each step across it is small, so the band's two
+    // borders - where a wide face meets the first narrow one - are drawn, the way CAD drawings show tangent edges
+    let mn0 = Infinity, mx0 = -Infinity; for (let i = 0; i < F.length; i += 3) { mn0 = Math.min(mn0, F[i], F[i + 1], F[i + 2]); mx0 = Math.max(mx0, F[i], F[i + 1], F[i + 2]); }
+    const narrowT = Math.min(4, Math.max(0.6, (mx0 - mn0) * 0.02));
+    const hOf = (t, lo, hi) => { // the triangle's height over the edge (lo, hi): how wide it is across it
+      const q = t * 9; let a = -1, b = -1, c = -1; for (let k = 0; k < 3; k++) { const v = vid[t * 3 + k]; if (v === lo && a < 0) a = q + k * 3; else if (v === hi && b < 0) b = q + k * 3; else c = q + k * 3; }
+      if (a < 0 || b < 0 || c < 0) return 0; const ex = F[b] - F[a], ey = F[b + 1] - F[a + 1], ez = F[b + 2] - F[a + 2], cx = F[c] - F[a], cy = F[c + 1] - F[a + 1], cz = F[c + 2] - F[a + 2];
+      return Math.hypot(ey * cz - ez * cy, ez * cx - ex * cz, ex * cy - ey * cx) / (Math.hypot(ex, ey, ez) || 1); };
+    const band = h => { const d = dotOf(h); if (d >= 0.9976 || d < thr) return false; const h1 = hOf(E1[h], EA[h], EB[h]), h2 = hOf(E2[h], EA[h], EB[h]), lo = Math.min(h1, h2), hi = Math.max(h1, h2); return lo > 0 && lo < narrowT && hi > lo * 3; };
+    const out = []; for (let h = 0; h < ec; h++) { if (EA[h] < 0 || (dotOf(h) >= thr && !band(h))) continue; const v = EV[h], t = (v / 3) | 0, e = v % 3, q = t * 9; const a = q + e * 3, b = q + ((e + 1) % 3) * 3; out.push(F[a], F[a + 1], F[a + 2], F[b], F[b + 1], F[b + 2]); }
+    return new Float32Array(out);
+  }
+  function featFor(T) {
+    if (!T || !T.length) return null; const got = FEAT.get(T); if (got && got.e && got.e.length) return got.e; if (got) return null;
+    const job = { e: null }; FEAT.set(T, job);
+    setTimeout(() => { try { job.e = featEdges(T) || new Float32Array(0); } catch (err) { job.e = new Float32Array(0); console.warn('edges:', err.message); } if (g.TOCHEN_R3D && g.TOCHEN_R3D.redraw) g.TOCHEN_R3D.redraw(); }, 30);
+    return null;
+  }
   function prodGL() {
     if (PR.failed) return null; if (PR.gl) return PR; if (!hwGL()) { PR.failed = true; return null; }
     try {
@@ -448,29 +557,32 @@
           float x = (K.y + K.x * dot(v, R) / z) / (K.y * 2.0) * 2.0 - 1.0, y = 1.0 - (K.w - K.x * dot(v, U) / z) / (K.w * 2.0) * 2.0;
           float d = clamp((z - Zr.x) / (Zr.y - Zr.x), 0.0, 1.0) * 2.0 - 1.0; gl_Position = vec4(x * z, y * z, d * z, z); }`, `#version 300 es
         precision highp float; in vec3 wp; in float zc; uniform vec3 P; uniform vec2 Zr;
-        layout(location = 0) out vec4 o0; layout(location = 1) out vec4 o1;
+        layout(location = 0) out vec4 o0; layout(location = 1) out vec4 o1; layout(location = 2) out vec4 o2; uniform float PL;
         void main() { vec3 n = normalize(cross(dFdx(wp), dFdy(wp))); if (dot(n, P - wp) < 0.0) n = -n;
           o0 = vec4(n * 0.5 + 0.5, 1.0);
+          float pc = clamp(dot(n, wp) / PL * 0.5 + 0.5, 0.0, 1.0) * 16777215.0; float pa = floor(pc / 65536.0), pb = floor((pc - pa * 65536.0) / 256.0), pe = floor(pc - pa * 65536.0 - pb * 256.0); o2 = vec4(pa, pb, pe, 255.0) / 255.0;
           float d = clamp((zc - Zr.x) / (Zr.y - Zr.x), 0.0, 1.0) * 16777215.0; float a = floor(d / 65536.0), b = floor((d - a * 65536.0) / 256.0), e = floor(d - a * 65536.0 - b * 256.0);
           o1 = vec4(a, b, e, 255.0) / 255.0; }`, ['p']);
       const p2 = prog(`#version 300 es
         in vec2 q; void main() { gl_Position = vec4(q, 0.0, 1.0); }`, `#version 300 es
-        precision highp float; uniform sampler2D tN, tD; uniform vec2 px; uniform float lw, rr, zj, span; out vec4 o;
+        precision highp float; uniform sampler2D tN, tD, tP; uniform vec2 px; uniform float lw, rr, zj, span, PL, FE; out vec4 o;
+        float pln(vec2 c) { vec4 v = texture(tP, c) * 255.0; return ((v.r * 65536.0 + v.g * 256.0 + v.b) / 16777215.0 * 2.0 - 1.0) * PL; }
         bool cov(vec2 c) { return texture(tN, c).a > 0.5; }
         float dep(vec2 c) { vec4 v = texture(tD, c) * 255.0; return (v.r * 65536.0 + v.g * 256.0 + v.b) * span; }
-        vec3 nrm(vec2 c) { return texture(tN, c).rgb * 2.0 - 1.0; }
+        vec3 nrm(vec2 c) { return normalize(texture(tN, c).rgb * 2.0 - 1.0); }
         void main() {
           vec2 uv = gl_FragCoord.xy * px;
           if (cov(uv)) {
             vec4 tint = vec4(vec3(251.0, 250.0, 246.0) / 255.0, 1.0) * 0.45; float line = 0.0;
             vec3 n0 = nrm(uv); float z0 = dep(uv);
-            for (int i = 0; i < 4; i++) {
-              vec2 d = (i == 0 ? vec2(1.0, 0.0) : i == 1 ? vec2(0.0, 1.0) : i == 2 ? vec2(-1.0, 0.0) : vec2(0.0, -1.0)) * lw * px;
+            for (int i = 0; i < 8; i++) {
+              float an = float(i) * 0.7853982; vec2 d = vec2(cos(an), sin(an)) * lw * px;
               if (!cov(uv + d)) { line = 1.0; break; }
-              if (dot(n0, nrm(uv + d)) < 0.8) { line = max(line, 0.9); }
-              if (cov(uv - d)) { float a = dep(uv + d) - z0, b = z0 - dep(uv - d); if (abs(a - b) > zj && abs(a) > zj && a > 0.0) line = max(line, 0.9); }
+              if (FE < 0.5) { float nd = dot(n0, nrm(uv + d)); if (nd < 0.8) { line = max(line, 1.0); }
+              else if (nd > 0.999 && abs(pln(uv + d) - pln(uv)) > 0.25) { line = max(line, 1.0); } }
+              if (cov(uv - d)) { float a = dep(uv + d) - z0, b = z0 - dep(uv - d); if (abs(a - b) > zj && abs(a) > (FE > 0.5 ? zj * 2.5 : zj) && a > 0.0) line = max(line, 0.9); }
             }
-            vec4 lc = vec4(38.0 / 255.0, 37.0 / 255.0, 31.0 / 255.0, 1.0) * (0.92 * line);
+            vec4 lc = vec4(38.0 / 255.0, 37.0 / 255.0, 31.0 / 255.0, 1.0) * (0.95 * line);
             o = lc + tint * (1.0 - lc.a);
           } else {
             // the bold contour: the nearest covered pixel within reach, looked for along 16 directions at 3 distances
@@ -481,25 +593,52 @@
             float a = clamp(rr + 0.5 - best + rr / 3.0 - 0.5, 0.0, 1.0) * 0.95; o = vec4(vec3(30.0, 29.0, 24.0) / 255.0 * a, a);
           }
         }`, ['q']);
+      // the real edges: each a thin screen-space strip, hidden where the surface in front covers it, soft at its sides
+      const p3 = prog(`#version 300 es
+        in vec2 cr; in vec3 a; in vec3 b; uniform vec3 P, F, R, U; uniform vec4 K; uniform vec2 VP; uniform float S, hw;
+        out float dd; out float iz;
+        vec3 scr(vec3 p) { vec3 v = p - P; float z = max(dot(v, F), 0.5); return vec3((K.y + K.x * dot(v, R) / z) * S, (K.w - K.x * dot(v, U) / z) * S, z); }
+        void main() { vec3 A = scr(a), B = scr(b); vec2 dv = B.xy - A.xy; float L = length(dv); vec2 dir = L > 1e-4 ? dv / L : vec2(1.0, 0.0), nr = vec2(-dir.y, dir.x);
+          float w = hw + 1.0; vec2 s = mix(A.xy, B.xy, cr.x) + nr * cr.y * w + dir * (cr.x * 2.0 - 1.0) * w * 0.5;
+          dd = cr.y * w; iz = mix(1.0 / A.z, 1.0 / B.z, cr.x);
+          if (dot(a - P, F) < 0.6 || dot(b - P, F) < 0.6) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+          gl_Position = vec4(s.x / VP.x * 2.0 - 1.0, 1.0 - s.y / VP.y * 2.0, 0.0, 1.0); }`, `#version 300 es
+        precision highp float; in float dd; in float iz; uniform sampler2D tN, tD; uniform float hw, span; uniform vec2 Zr; out vec4 o;
+        float dep(ivec2 c) { vec4 v = texelFetch(tD, c, 0) * 255.0; return Zr.x + (v.r * 65536.0 + v.g * 256.0 + v.b) * span; }
+        void main() { float zl = 1.0 / iz; ivec2 c = ivec2(gl_FragCoord.xy); float tol = 0.2 + zl * 0.0015; bool seen = texelFetch(tN, c, 0).a < 0.5 || zl <= dep(c) + tol; int n = 0;
+          for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { ivec2 q = c + ivec2(i, j); if (texelFetch(tN, q, 0).a < 0.5 || zl <= dep(q) + tol) n++; }
+          if (!seen && n < 4) discard;
+          float al = clamp(hw + 0.5 - abs(dd), 0.0, 1.0) * 0.92; if (al <= 0.0) discard; o = vec4(vec3(36.0, 35.0, 30.0) / 255.0 * al, al); }`, ['cr', 'a', 'b']);
+      const p4 = prog(`#version 300 es
+        in vec2 q; out vec2 uv; void main() { uv = q * 0.5 + 0.5; gl_Position = vec4(q, 0.0, 1.0); }`, `#version 300 es
+        precision highp float; in vec2 uv; uniform sampler2D tC; out vec4 o; void main() { o = texture(tC, uv); }`, ['q']);
+      const corner = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, corner); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, -1, 0, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+      const U3 = {}, U4 = {}; ['P', 'F', 'R', 'U', 'K', 'VP', 'S', 'hw', 'tN', 'tD', 'span', 'Zr'].forEach(n => { U3[n] = gl.getUniformLocation(p3, n); }); U4.tC = gl.getUniformLocation(p4, 'tC');
+      Object.assign(PR, { p3, p4, U3, U4, corner, ebuf: new WeakMap() });
       const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
-      const U1 = {}, U2 = {}; ['P', 'F', 'R', 'U', 'K', 'Zr'].forEach(n => { U1[n] = gl.getUniformLocation(p1, n); }); ['tN', 'tD', 'px', 'lw', 'rr', 'zj', 'span'].forEach(n => { U2[n] = gl.getUniformLocation(p2, n); });
+      const U1 = {}, U2 = {}; ['P', 'F', 'R', 'U', 'K', 'Zr', 'PL'].forEach(n => { U1[n] = gl.getUniformLocation(p1, n); }); ['tN', 'tD', 'tP', 'px', 'lw', 'rr', 'zj', 'span', 'PL', 'FE'].forEach(n => { U2[n] = gl.getUniformLocation(p2, n); });
       Object.assign(PR, { gl, cv, p1, p2, U1, U2, quad });
       cv.addEventListener('webglcontextlost', () => { PR.failed = true; });
       return PR;
     } catch (e) { PR.failed = true; console.warn('product GL off:', e.message); return null; }
   }
-  function drawProductGL(T, C, w, h, W, H, dpr) {
+  function drawProductGL(T, C, w, h, W, H, dpr, still) {
     const G = prodGL(); if (!G) return null; const gl = G.gl;
     try {
+      // still: drawn at twice the size and scaled down (smooth lines, no stair steps); while turning: at screen size
+      const mxT = gl.getParameter(gl.MAX_TEXTURE_SIZE), S = still && W * H * 4 <= 12e6 && W * 2 <= mxT && H * 2 <= mxT ? 2 : 1, SW = W * S, SH = H * S;
       if (G.cv.width !== W || G.cv.height !== H) { G.cv.width = W; G.cv.height = H; }
-      if (G.W !== W || G.H !== H) {
-        if (G.fb) { gl.deleteFramebuffer(G.fb); G.tx.forEach(t => gl.deleteTexture(t)); gl.deleteRenderbuffer(G.rb); }
+      if (G.W !== SW || G.H !== SH) {
+        if (G.fb) { gl.deleteFramebuffer(G.fb); G.tx.forEach(t => gl.deleteTexture(t)); gl.deleteRenderbuffer(G.rb); gl.deleteFramebuffer(G.fb2); gl.deleteTexture(G.tc); }
+        const mk = (filt) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, SW, SH); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filt); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filt); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
         const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
-        G.tx = [0, 1].map(a => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, W, H); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + a, gl.TEXTURE_2D, t, 0); return t; });
-        const rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, W, H); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
-        gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+        G.tx = [0, 1, 2].map(a => { const t = mk(gl.NEAREST); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + a, gl.TEXTURE_2D, t, 0); return t; });
+        const rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, SW, SH); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
+        gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1, gl.COLOR_ATTACHMENT2]);
         if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('fb');
-        Object.assign(G, { fb, rb, W, H });
+        const fb2 = gl.createFramebuffer(), tc = mk(gl.LINEAR); gl.bindFramebuffer(gl.FRAMEBUFFER, fb2); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tc, 0);
+        if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('fb2');
+        Object.assign(G, { fb, rb, fb2, tc, W: SW, H: SH });
       }
       let B = G.buf.get(T);
       if (!B) {
@@ -508,32 +647,55 @@
         for (let q = 0; q < T.length; q += 3) for (let a = 0; a < 3; a++) { const v = T[q + a]; if (v < mn[a]) mn[a] = v; if (v > mx[a]) mx[a] = v; }
         B = { vb, mn, mx }; G.buf.set(T, B);
       }
+      const FEd = featFor(T);
+      let EB = FEd && FEd.length ? G.ebuf.get(FEd) : null;
+      if (FEd && FEd.length && !EB) { const eb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, eb); gl.bufferData(gl.ARRAY_BUFFER, FEd, gl.STATIC_DRAW); EB = { eb, n: FEd.length / 6 }; G.ebuf.set(FEd, EB); }
       let zn = Infinity, zf = -Infinity;
       for (let a = 0; a < 8; a++) { const x = (a & 1 ? B.mx : B.mn)[0], y = (a & 2 ? B.mx : B.mn)[1], z = (a & 4 ? B.mx : B.mn)[2]; const d = (x - C.pos.x) * C.f.x + (y - C.pos.y) * C.f.y + (z - C.pos.z) * C.f.z; zn = Math.min(zn, d); zf = Math.max(zf, d); }
       zn = Math.max(0.5, zn - 1); zf = Math.max(zn + 1, zf + 1);
       // pass 1: the seen surface
-      gl.bindFramebuffer(gl.FRAMEBUFFER, G.fb); gl.viewport(0, 0, W, H);
-      gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, 0]); gl.clearBufferfv(gl.COLOR, 1, [0, 0, 0, 0]); gl.clearBufferfi(gl.DEPTH_STENCIL, 0, 1, 0);
-      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.disable(gl.CULL_FACE); gl.useProgram(G.p1);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, G.fb); gl.viewport(0, 0, SW, SH);
+      gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, 0]); gl.clearBufferfv(gl.COLOR, 1, [0, 0, 0, 0]); gl.clearBufferfv(gl.COLOR, 2, [0, 0, 0, 0]); gl.clearBufferfi(gl.DEPTH_STENCIL, 0, 1, 0);
+      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.useProgram(G.p1);
+      const PLv = Math.hypot(B.mx[0], B.mx[1], B.mx[2]) + 1; gl.uniform1f(G.U1.PL, PLv);
       const U = G.U1; gl.uniform3f(U.P, C.pos.x, C.pos.y, C.pos.z); gl.uniform3f(U.F, C.f.x, C.f.y, C.f.z); gl.uniform3f(U.R, C.r.x, C.r.y, C.r.z); gl.uniform3f(U.U, C.u.x, C.u.y, C.u.z);
       gl.uniform4f(U.K, C.foc, w / 2, 0, h / 2); gl.uniform2f(U.Zr, zn, zf);
-      gl.bindBuffer(gl.ARRAY_BUFFER, B.vb); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, B.vb); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(0, 0);
       gl.drawArrays(gl.TRIANGLES, 0, T.length / 3);
-      // pass 2: the picture
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.disable(gl.DEPTH_TEST);
+      // pass 2: tint, outline and contour lines into the big picture
+      gl.bindFramebuffer(gl.FRAMEBUFFER, G.fb2); gl.viewport(0, 0, SW, SH); gl.disable(gl.DEPTH_TEST);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.useProgram(G.p2);
+      let sc = null;
       { // only the part of the screen where the product (and its contour) is
         let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
         for (let a = 0; a < 8; a++) { const q = C.proj({ x: (a & 1 ? B.mx : B.mn)[0], y: (a & 2 ? B.mx : B.mn)[1], z: (a & 4 ? B.mx : B.mn)[2] }); x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }
-        const k = W / w, m = 12 * k; const sx = Math.max(0, Math.floor(x0 * k - m)), sy = Math.max(0, Math.floor(H - y1 * k - m)), sw = Math.min(W, Math.ceil(x1 * k + m)) - sx, sh = Math.min(H, Math.ceil(H - y0 * k + m)) - sy;
-        if (sw > 0 && sh > 0) { gl.enable(gl.SCISSOR_TEST); gl.scissor(sx, sy, sw, sh); }
+        const k = SW / w, m = 12 * k; const sx = Math.max(0, Math.floor(x0 * k - m)), sy = Math.max(0, Math.floor(SH - y1 * k - m)), sw = Math.min(SW, Math.ceil(x1 * k + m)) - sx, sh = Math.min(SH, Math.ceil(SH - y0 * k + m)) - sy;
+        if (sw > 0 && sh > 0) { gl.enable(gl.SCISSOR_TEST); gl.scissor(sx, sy, sw, sh); sc = [sx, sy, sw, sh]; }
       }
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.tx[0]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, G.tx[1]);
-      const V = G.U2; gl.uniform1i(V.tN, 0); gl.uniform1i(V.tD, 1); gl.uniform2f(V.px, 1 / W, 1 / H);
-      gl.uniform1f(V.lw, Math.max(1, Math.round(dpr * 0.75))); gl.uniform1f(V.rr, Math.min(8, 2.6 * dpr)); gl.uniform1f(V.span, (zf - zn) / 16777215);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.tx[0]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, G.tx[1]); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, G.tx[2]);
+      const V = G.U2; gl.uniform1i(V.tN, 0); gl.uniform1i(V.tD, 1); gl.uniform1i(V.tP, 2); gl.uniform1f(V.PL, PLv); gl.uniform2f(V.px, 1 / SW, 1 / SH);
+      gl.uniform1f(V.FE, EB ? 1 : 0);
+      gl.uniform1f(V.lw, Math.max(1.2, dpr * 1.15) * S); gl.uniform1f(V.rr, Math.min(16, 2.4 * dpr * S)); gl.uniform1f(V.span, (zf - zn) / 16777215);
       gl.uniform1f(V.zj, Math.max(1, (zf - zn) * 0.04));
       gl.bindBuffer(gl.ARRAY_BUFFER, G.quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disable(gl.SCISSOR_TEST);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      // pass 3: the real edges, over it
+      if (EB) {
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(G.p3);
+        const Q = G.U3; gl.uniform3f(Q.P, C.pos.x, C.pos.y, C.pos.z); gl.uniform3f(Q.F, C.f.x, C.f.y, C.f.z); gl.uniform3f(Q.R, C.r.x, C.r.y, C.r.z); gl.uniform3f(Q.U, C.u.x, C.u.y, C.u.z);
+        gl.uniform4f(Q.K, C.foc, w / 2, 0, h / 2); gl.uniform2f(Q.VP, SW, SH); gl.uniform1f(Q.S, SW / w); gl.uniform1f(Q.hw, 0.72 * dpr * S); gl.uniform1i(Q.tN, 0); gl.uniform1i(Q.tD, 1); gl.uniform1f(Q.span, (zf - zn) / 16777215); gl.uniform2f(Q.Zr, zn, zf);
+        gl.bindBuffer(gl.ARRAY_BUFFER, G.corner); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, EB.eb); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribDivisor(1, 1);
+        gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 24, 12); gl.vertexAttribDivisor(2, 1);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, EB.n);
+        gl.vertexAttribDivisor(1, 0); gl.vertexAttribDivisor(2, 0); gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2); gl.disable(gl.BLEND);
+      }
+      gl.disable(gl.SCISSOR_TEST);
+      // pass 4: down to the screen (each screen pixel the average of its 2×2 - smooth edges)
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.useProgram(G.p4); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, G.tc); gl.uniform1i(G.U4.tC, 3);
+      gl.bindBuffer(gl.ARRAY_BUFFER, G.quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
       return G.cv;
     } catch (e) { PR.failed = true; console.warn('product GL off:', e.message); return null; }
   }
@@ -563,7 +725,7 @@
     const shadow = sh.find(f => f.n.z < -0.5) || null;
     if (shadow && !opt.noFloor) poly(shadow.pts.map(p => ({ x: p.x + 3, y: p.y + 3, z: FZ })), `rgba(0,0,0,${0.07 * SA})`);
     let stlFront = null, stlEdgeFR = null, stlBack = null;
-    const stlKey = stlT ? [JSON.stringify(cam), w, h, ctx.canvas.width, stlT.length, stlT[0], stlT[stlT.length - 1]].join('|') : null;
+    const stlKey = stlT ? [JSON.stringify(cam), w, h, ctx.canvas.width, stlT.length, stlT[0], stlT[stlT.length - 1], opt.moving ? 1 : 0, opt.fast ? 1 : 0, opt.spin ? 1 : 0, FEAT.get(opt.stlFull || stlT) && FEAT.get(opt.stlFull || stlT).e ? 1 : 0].join('|') : null;
     const stlHit = stlT && STLC.key === stlKey;
     if (stlT && stlHit) { if (opt.noFloor) {} else if (STLC.shadowPts && FZ) { poly(STLC.shadowPts.map(p => ({ x: p.x, y: p.y, z: FZ })), `rgba(31,58,43,${0.1 * SA})`); } else poly([{ x: 3, y: 3, z: FZ }, { x: env.W + 3, y: 3, z: FZ }, { x: env.W + 3, y: env.D + 3, z: FZ }, { x: 3, y: env.D + 3, z: FZ }], `rgba(0,0,0,${0.05 * SA})`); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(STLC.back, 0, 0); ctx.restore(); }
     if (stlT && !stlHit) {
@@ -582,7 +744,18 @@
     const useGL = !opt.noGL && !!partsGL();
     const meshPs = useGL ? (opt.prims || []).filter(p => p.t === 'm') : [];
     const faces0 = [];
-    (opt.prims || []).forEach(p => { if (!(useGL && p.t === 'm')) facesOf(p, faces0); });
+    // without the graphics card each triangle is painted one by one: while the view turns (the showcase spin, a drag), a part
+    // with a dense file is painted from a light copy of it; when the view rests, from its full file
+    const liteParts = !useGL && !!(opt.spin || opt.moving);   // only the main view, and only while it turns - never a thumbnail or a still picture
+    // while turning, every part goes into the one depth-tested picture (so what is in front always covers what is behind)
+    const rasterPs = [];
+    if (liteParts) (opt.prims || []).forEach(p => {
+      if (p.t === 'm' && p.tris) { rasterPs.push(p); return; }
+      const fs = []; facesOf(p, fs);
+      fs.forEach(fc => { const n = fc.pts.length; if (n < 3) return; const t = new Float32Array((n - 2) * 9); for (let i = 1; i < n - 1; i++) [fc.pts[0], fc.pts[i], fc.pts[i + 1]].forEach((q, k) => { t[(i - 1) * 9 + k * 3] = q.x; t[(i - 1) * 9 + k * 3 + 1] = q.y; t[(i - 1) * 9 + k * 3 + 2] = q.z; }); rasterPs.push({ t: 'm', tris: t, off: { x: 0, y: 0, z: 0 }, c: fc.c, uid: fc.uid || p.uid }); });
+    });
+    (opt.prims || []).forEach(p => { if (useGL && p.t === 'm') return; if (liteParts) return; facesOf(p, faces0); });
+    if (rasterPs.length) { const img = rasterParts(rasterPs, C, ctx, opt); if (img) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(img, 0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore(); } }
     // big quads are cut into ~10 mm pieces so the depth sort draws parts and walls in the right order
     const faces = [];
     const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t });
@@ -629,21 +802,22 @@
     if (stlT && stlHit && STLC.front) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(STLC.front, 0, 0); ctx.restore(); }
     if (stlT && stlFront) {
       // on the graphics card when it can: the whole product picture in two passes, nothing read back
-      const glc = !opt.noGL ? drawProductGL(opt.stlEdge || stlT, C, w, h, ctx.canvas.width, ctx.canvas.height, ctx.getTransform().a) : null;
+      const glc = !opt.noGL ? drawProductGL(opt.stlFull || opt.stlEdge || stlT, C, w, h, ctx.canvas.width, ctx.canvas.height, ctx.getTransform().a, !opt.moving && !opt.fast && !(performance.now() - (STLC.tg || 0) < 120)) : null; STLC.tg = performance.now(); if (glc) { clearTimeout(STLC.gt); STLC.gt = setTimeout(() => { if (performance.now() - STLC.tg >= 170 && g.TOCHEN_R3D.redraw) g.TOCHEN_R3D.redraw(); }, 190); }
       if (glc) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(glc, 0, 0); ctx.restore(); STLC.front = null; STLC.key = null; }
       else {
       const fc = document.createElement('canvas'); fc.width = ctx.canvas.width; fc.height = ctx.canvas.height; const fx = fc.getContext('2d'); fx.setTransform(ctx.getTransform());
       // The product is drawn from a silhouette computed here, pixel by pixel (a software depth buffer), not from the
       // browser's triangle fill: on graphics-card rendering, thousands of thin triangles leave hairline gaps that show as streaks.
-      const now = performance.now(), moving = !opt.still && (!!opt.fast || now - (STLC.t || 0) < 140); STLC.t = now;
+      const now = performance.now(); let moving = !opt.still && !opt.spin && (!!opt.fast || now - (STLC.t || 0) < 140); STLC.t = now;
       if (moving && STLC.mask && !opt.fast) { STLC.full = false; clearTimeout(STLC.timer); const key = stlKey; STLC.timer = setTimeout(() => { if (STLC.key === key && !STLC.full) { STLC.key = null; STLC.t = 0; if (g.TOCHEN_R3D.redraw) g.TOCHEN_R3D.redraw(); } }, 160); }
       const mk = drawOutline(fx, moving);   // fine edges (skipped while moving) + the silhouette mask
-      { // even light tint
+      if (!moving) { try { ringVector(fx, mk, 2.4, true); } catch (e) { moving = true; } }
+      if (moving) { // even light tint
         const tc = document.createElement('canvas'); tc.width = fc.width; tc.height = fc.height; const tx = tc.getContext('2d');
         tx.imageSmoothingEnabled = true; tx.drawImage(mk, 0, 0, tc.width, tc.height); tx.globalCompositeOperation = 'source-in'; tx.fillStyle = '#fbfaf6'; tx.fillRect(0, 0, tc.width, tc.height);
         fx.save(); fx.setTransform(1, 0, 0, 1, 0, 0); fx.globalCompositeOperation = 'destination-over'; fx.globalAlpha = 0.45; fx.drawImage(tc, 0, 0); fx.restore();
       }
-      ringFromMask(fx, mk, 2.6);
+      if (moving) ringFromMask(fx, mk, 2.6);
       if (!moving) STLC.full = true; STLC.mask = mk;
       STLC.front = fc;
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(fc, 0, 0); ctx.restore();
@@ -678,8 +852,9 @@
       // a line drawing of the product, like a CAD "hidden lines removed" view. The surface is rasterised off-screen with a
       // real depth test, so only what is seen from outside counts - the inside of a hollow file never shows. Lines go
       // where the seen surface turns sharply, where one part of it passes in front of another, and along the outline.
-      const T = (fast && opt.stlEdgeLite) || opt.stlEdge || stlT, cv = ctx.canvas, tr = ctx.getTransform();
-      const sc = Math.min(1, Math.sqrt((fast ? 2.5e5 : opt.moving ? 2.2e5 : opt.still ? 7e5 : 1.1e6) / (cv.width * cv.height))), W2 = Math.max(2, Math.round(cv.width * sc)), H2 = Math.max(2, Math.round(cv.height * sc));
+      // turning in the showcase: the depth picture from the light copy of the model at a modest size (the edge lines stay sharp vector lines)
+      const T = (opt.spin && (opt.stlSpin || opt.stlEdgeLite)) || (fast && opt.stlEdgeLite) || opt.stlEdge || stlT, cv = ctx.canvas, tr = ctx.getTransform();
+      const sc = Math.min(1, Math.sqrt((fast ? 2.5e5 : opt.spin ? 4.5e5 : opt.moving ? 2.2e5 : opt.still ? 2.6e6 : 1.1e6) / (cv.width * cv.height))), W2 = Math.max(2, Math.round(cv.width * sc)), H2 = Math.max(2, Math.round(cv.height * sc));
       const Z = new Float32Array(W2 * H2).fill(Infinity), ID = new Int32Array(W2 * H2).fill(-1), NT = T.length / 9, NRM = new Float32Array(NT * 3);
       // unit normals depend only on the mesh: worked out once per mesh and kept
       let N0 = NORMC.get(T);
@@ -723,26 +898,136 @@
       const mcv = document.createElement('canvas'); mcv.width = W2; mcv.height = H2; mcv.getContext('2d').putImageData(mimg, 0, 0); mcv._id = ID;
       if (fast) return mcv;
       let zmin = Infinity, zmax = -Infinity; for (let k = 0; k < Z.length; k++) if (ID[k] >= 0) { if (Z[k] < zmin) zmin = Z[k]; if (Z[k] > zmax) zmax = Z[k]; }
-      const zj = Math.max(1, (zmax - zmin) * 0.04);
+      const zj = Math.max(1, (zmax - zmin) * 0.04), FEd = featFor(opt.stlFull || T);
+      let FEpath = null, FEnear = null;
+      if (FEd && FEd.length) {
+        // the real edges as smooth canvas lines, each piece kept only where the depth picture says it is in front
+        FEpath = new Path2D(); FEnear = new Uint8Array(W2 * H2);
+        const inv = 1 / sc, prj = (x, y, z) => { const vx = x - PX, vy = y - PY, vz = z - PZ, zc = vx * fx + vy * fy + vz * fz, zz = zc > 1 ? zc : 1; return [(C.w2 + foc * (vx * rx + vy * ry + vz * rz) / zz) * SX + OX, (C.h2 - foc * (vx * ux2 + vy * uy2 + vz * uz2) / zz) * SY + OY, zc]; };
+        const seen = (sx, sy, z) => { const x = sx | 0, y = sy | 0; if (x < 1 || y < 1 || x >= W2 - 1 || y >= H2 - 1) return true; const tol = opt.spin ? 0.4 + z * 0.0028 : 0.25 + z * 0.0018, k0 = y * W2 + x;
+          if (ID[k0] < 0 || z <= Z[k0] + tol) return true; let n = 0;
+          for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const k = (y + j) * W2 + x + i; if (ID[k] < 0 || z <= Z[k] + tol) n++; } return n >= 4; };
+        const near = (sx, sy) => { const x = sx | 0, y = sy | 0; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const xx = x + i, yy = y + j; if (xx >= 0 && yy >= 0 && xx < W2 && yy < H2) FEnear[yy * W2 + xx] = 1; } };
+        for (let q = 0; q < FEd.length; q += 6) {
+          const A = prj(FEd[q], FEd[q + 1], FEd[q + 2]), Bq = prj(FEd[q + 3], FEd[q + 4], FEd[q + 5]); if (A[2] < 2 || Bq[2] < 2) continue;
+          const n = Math.max(1, Math.min(400, Math.ceil(Math.hypot(Bq[0] - A[0], Bq[1] - A[1]) / 1.2))); let run = false;
+          for (let i = 0; i <= n; i++) {
+            const t = i / n, x = FEd[q] + (FEd[q + 3] - FEd[q]) * t, y = FEd[q + 1] + (FEd[q + 4] - FEd[q + 1]) * t, z = FEd[q + 2] + (FEd[q + 5] - FEd[q + 2]) * t, s = prj(x, y, z), v = seen(s[0], s[1], s[2]);
+            if (v) { near(s[0], s[1]); if (run) FEpath.lineTo(s[0] * inv, s[1] * inv); else FEpath.moveTo(s[0] * inv, s[1] * inv); }
+            run = v;
+          }
+        }
+      }
       const out = new ImageData(W2, H2), O = out.data;
-      const mark = k => { const i = k * 4; O[i] = 38; O[i + 1] = 37; O[i + 2] = 31; O[i + 3] = 235; };
+      let marked = 0; const mark = k => { const i = k * 4; O[i] = 38; O[i + 1] = 37; O[i + 2] = 31; O[i + 3] = 250; marked++; };
       for (let y = 1; y < H2 - 1; y++) for (let x = 1; x < W2 - 1; x++) {
         const k = y * W2 + x, t0 = ID[k];
         if (t0 < 0 && ID[k + 1] < 0 && ID[k + W2] < 0) continue;   // empty background: nothing to check
         for (let di = 0; di < 2; di++) { const d = di ? W2 : 1;
           const t1 = ID[k + d];
-          if ((t0 < 0) !== (t1 < 0)) { mark(t0 >= 0 ? k : k + d); break; }                                   // the outline
+          if ((t0 < 0) !== (t1 < 0)) { if (!FEd) mark(t0 >= 0 ? k : k + d); break; }                         // the outline (the smooth contour covers it when the real edges are drawn)
           if (t0 < 0 || t0 === t1) continue;
-          if (NRM[t0 * 3] * NRM[t1 * 3] + NRM[t0 * 3 + 1] * NRM[t1 * 3 + 1] + NRM[t0 * 3 + 2] * NRM[t1 * 3 + 2] < 0.8) { mark(k); break; }   // a sharp edge (> ~37°)
+          // sharp edges and depth steps are drawn two pixels wide, so after scaling to the screen they stay whole lines with no gaps
+          const nd = FEd ? 1 : NRM[t0 * 3] * NRM[t1 * 3] + NRM[t0 * 3 + 1] * NRM[t1 * 3 + 1] + NRM[t0 * 3 + 2] * NRM[t1 * 3 + 2];
+          if (nd < 0.8) { mark(k); mark(k + d); break; }   // a sharp edge (> ~37°)
+          // a step between two parallel faces (a shallow recess or a raised rim): same direction, different height
+          if (!FEd && nd > 0.9995) { const a0 = t0 * 9, a1 = t1 * 9, ds = NRM[t0 * 3] * (T[a1] - T[a0]) + NRM[t0 * 3 + 1] * (T[a1 + 1] - T[a0 + 1]) + NRM[t0 * 3 + 2] * (T[a1 + 2] - T[a0 + 2]); if (Math.abs(ds) > 0.25) { mark(k); mark(k + d); break; } }
           const tb = ID[k - d]; if (tb < 0) continue;
-          if (Math.abs((Z[k + d] - Z[k]) - (Z[k] - Z[k - d])) > zj && Math.abs(Z[k + d] - Z[k]) > zj) { mark(Z[k] < Z[k + d] ? k : k + d); break; }   // one part in front of another
+          if (Math.abs((Z[k + d] - Z[k]) - (Z[k] - Z[k - d])) > zj && Math.abs(Z[k + d] - Z[k]) > (FEd ? zj * 2.5 : zj)) { if (FEd) { const kk = Z[k] < Z[k + d] ? k : k + d; if (!FEnear[kk]) mark(kk); } else { mark(k); mark(k + d); } break; }   // one part in front of another
         }
       }
-      const lc = document.createElement('canvas'); lc.width = W2; lc.height = H2; lc.getContext('2d').putImageData(out, 0, 0);
-      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(lc, 0, 0, cv.width, cv.height); ctx.restore();
+      if (marked) { const lc = document.createElement('canvas'); lc.width = W2; lc.height = H2; lc.getContext('2d').putImageData(out, 0, 0);
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(lc, 0, 0, cv.width, cv.height); ctx.restore(); }
+      if (FEpath) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(36,35,30,0.92)'; ctx.lineWidth = Math.max(1, 1.4 * tr.a); ctx.stroke(FEpath); ctx.restore(); }
       return mcv;
     }
     // the bold outer contour, grown outward from the silhouette mask
+    function chainSimplify(S, tol, sc, KW) {
+      // S: segment ends on the half-cell grid (whole numbers = 2 × cell units); joined into loops, straightened, scaled by sc
+      const key = (x, y) => x * KW + y, adj = new Map(), n = S.length / 4, used = new Uint8Array(n);
+      for (let i = 0; i < n; i++) for (const e of [0, 1]) { const k = key(S[i * 4 + e * 2], S[i * 4 + e * 2 + 1]); const l = adj.get(k); if (l) l.push(i); else adj.set(k, [i]); }
+      const dp = (pts) => { if (pts.length < 3) return pts; const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1; const st = [[0, pts.length - 1]];
+        while (st.length) { const [a, b] = st.pop(); let md = 0, mi = -1; const ax = pts[a][0], ay = pts[a][1], bx = pts[b][0], by = pts[b][1], L = Math.hypot(bx - ax, by - ay) || 1e-9;
+          for (let i = a + 1; i < b; i++) { const d = Math.abs((bx - ax) * (ay - pts[i][1]) - (ax - pts[i][0]) * (by - ay)) / L; if (d > md) { md = d; mi = i; } }
+          if (md > tol && mi > 0) { keep[mi] = 1; st.push([a, mi], [mi, b]); } }
+        return pts.filter((_, i) => keep[i]); };
+      const P = new Path2D(), h = 0.5 * sc;
+      for (let s0 = 0; s0 < n; s0++) { if (used[s0]) continue; used[s0] = 1;
+        const pts = [[S[s0 * 4], S[s0 * 4 + 1]], [S[s0 * 4 + 2], S[s0 * 4 + 3]]];
+        for (const dir of [1, 0]) { for (;;) { const end = dir ? pts[pts.length - 1] : pts[0], ek = key(end[0], end[1]), list = adj.get(ek) || []; let nx = -1; for (const i of list) if (!used[i]) { nx = i; break; } if (nx < 0) break; used[nx] = 1;
+            const far = key(S[nx * 4], S[nx * 4 + 1]) === ek ? [S[nx * 4 + 2], S[nx * 4 + 3]] : [S[nx * 4], S[nx * 4 + 1]]; if (dir) pts.push(far); else pts.unshift(far); } }
+        let q; const z = pts[0], e = pts[pts.length - 1];
+        if (pts.length > 3 && z[0] === e[0] && z[1] === e[1]) { let m = 1, md = -1; pts.forEach((p, i) => { const d = Math.hypot(p[0] - z[0], p[1] - z[1]); if (d > md) { md = d; m = i; } }); q = dp(pts.slice(0, m + 1)).concat(dp(pts.slice(m)).slice(1)); }
+        else q = dp(pts);
+        P.moveTo(q[0][0] * h, q[0][1] * h); for (let i = 1; i < q.length; i++) P.lineTo(q[i][0] * h, q[i][1] * h);
+        if (q.length > 2 && z[0] === e[0] && z[1] === e[1]) P.closePath();
+      }
+      return P;
+    }
+    // the silhouette's outline as smooth vector loops (traced on the depth picture's grid), used for the tint and the bold contour
+    function contourOf(mk, cvW) {
+      const W2 = mk.width, H2 = mk.height, ID = mk._id, s = cvW / W2, segs = [], cov = (i, j) => i >= 0 && j >= 0 && i < W2 && j < H2 && ID[j * W2 + i] >= 0;
+      for (let j = -1; j < H2; j++) for (let i = -1; i < W2; i++) {
+        const a = cov(i, j), b = cov(i + 1, j), c = cov(i + 1, j + 1), d = cov(i, j + 1), m = (a ? 1 : 0) | (b ? 2 : 0) | (c ? 4 : 0) | (d ? 8 : 0); if (!m || m === 15) continue;
+        // corners in half-cell units: the cell spans (2i+1 .. 2i+3) in x (pixel centres at 2i+1)
+        const X = 2 * i + 1, Y = 2 * j + 1, T = [X + 1, Y], R = [X + 2, Y + 1], Bm = [X + 1, Y + 2], L = [X, Y + 1];
+        const seg = (p, q) => segs.push(p[0] + 2, p[1] + 2, q[0] + 2, q[1] + 2);
+        switch (m) { case 1: case 14: seg(L, T); break; case 2: case 13: seg(T, R); break; case 3: case 12: seg(L, R); break; case 4: case 11: seg(R, Bm); break;
+          case 6: case 9: seg(T, Bm); break; case 7: case 8: seg(L, Bm); break; case 5: seg(L, T); seg(R, Bm); break; case 10: seg(T, R); seg(L, Bm); break; }
+      }
+      const P0 = chainSimplify(segs, 1.5, s, 2 * H2 + 16), P = new Path2D(); P.addPath(P0, new DOMMatrix([1, 0, 0, 1, -s, -s])); return P;
+    }
+    function ringVector(ctx, mk, wpx, tint) {
+      const cv = ctx.canvas, k = Math.max(1, cv.width / (cv.clientWidth || cv.width)), rr = wpx * k, sm = contourOf(mk, cv.width);
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      if (tint) { ctx.globalCompositeOperation = 'destination-over'; ctx.globalAlpha = 0.45; ctx.fillStyle = '#fbfaf6'; ctx.fill(sm, 'evenodd'); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
+      // the bold contour: only its outer half (clipped to outside the silhouette)
+      const out = new Path2D(); out.rect(-10, -10, cv.width + 20, cv.height + 20); out.addPath(sm);
+      ctx.save(); ctx.clip(out, 'evenodd'); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(30,29,24,0.95)'; ctx.lineWidth = rr * 2; ctx.stroke(sm); ctx.restore();
+      ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(30,29,24,0.95)'; ctx.lineWidth = Math.max(1, k * 1.1); ctx.stroke(sm);
+      ctx.restore();
+    }
+    // the bold outer contour, grown outward from the silhouette mask
+    function chainSimplify(S, tol) {
+      const key = (x, y) => Math.round(x * 8) + ',' + Math.round(y * 8), adj = new Map(), n = S.length / 4, used = new Uint8Array(n);
+      for (let i = 0; i < n; i++) for (const e of [0, 1]) { const k = key(S[i * 4 + e * 2], S[i * 4 + e * 2 + 1]); if (!adj.has(k)) adj.set(k, []); adj.get(k).push(i); }
+      const dp = (pts) => { if (pts.length < 3) return pts; const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1; const st = [[0, pts.length - 1]];
+        while (st.length) { const [a, b] = st.pop(); let md = 0, mi = -1; const ax = pts[a][0], ay = pts[a][1], bx = pts[b][0], by = pts[b][1], L = Math.hypot(bx - ax, by - ay) || 1e-9;
+          for (let i = a + 1; i < b; i++) { const d = Math.abs((bx - ax) * (ay - pts[i][1]) - (ax - pts[i][0]) * (by - ay)) / L; if (d > md) { md = d; mi = i; } }
+          if (md > tol && mi > 0) { keep[mi] = 1; st.push([a, mi], [mi, b]); } }
+        return pts.filter((_, i) => keep[i]); };
+      const P = new Path2D();
+      for (let s0 = 0; s0 < n; s0++) { if (used[s0]) continue; used[s0] = 1;
+        const pts = [[S[s0 * 4], S[s0 * 4 + 1]], [S[s0 * 4 + 2], S[s0 * 4 + 3]]];
+        for (const dir of [1, 0]) { for (;;) { const end = dir ? pts[pts.length - 1] : pts[0], list = adj.get(key(end[0], end[1])) || []; const nx = list.find(i => !used[i]); if (nx == null) break; used[nx] = 1;
+            const a = [S[nx * 4], S[nx * 4 + 1]], b = [S[nx * 4 + 2], S[nx * 4 + 3]], far = key(a[0], a[1]) === key(end[0], end[1]) ? b : a; if (dir) pts.push(far); else pts.unshift(far); } }
+        // a closed loop is split at its farthest point from the start, so each half has two distinct ends
+        let q; const z = pts[0], e = pts[pts.length - 1];
+        if (pts.length > 3 && Math.hypot(z[0] - e[0], z[1] - e[1]) < 1e-6) { let m = 1, md = -1; pts.forEach((p, i) => { const d = Math.hypot(p[0] - z[0], p[1] - z[1]); if (d > md) { md = d; m = i; } }); q = dp(pts.slice(0, m + 1)).concat(dp(pts.slice(m)).slice(1)); }
+        else q = dp(pts);
+        P.moveTo(q[0][0], q[0][1]); for (let i = 1; i < q.length; i++) P.lineTo(q[i][0], q[i][1]);
+      }
+      return P;
+    }
+    function ringVector(ctx, mk, wpx) {
+      const cv = ctx.canvas, k = Math.max(1, cv.width / (cv.clientWidth || cv.width)), W2 = mk.width, H2 = mk.height, ID = mk._id, s = cv.width / W2, rr = wpx * k;
+      const rc = document.createElement('canvas'); rc.width = cv.width; rc.height = cv.height; const x = rc.getContext('2d');
+      const segs = [], cov = (i, j) => i >= 0 && j >= 0 && i < W2 && j < H2 && ID[j * W2 + i] >= 0;
+      // the boundary between covered and empty pixel centres, cell by cell; each piece runs between two cell-side midpoints
+      for (let j = -1; j < H2; j++) for (let i = -1; i < W2; i++) {
+        const a = cov(i, j), b = cov(i + 1, j), c = cov(i + 1, j + 1), d = cov(i, j + 1), m = (a ? 1 : 0) | (b ? 2 : 0) | (c ? 4 : 0) | (d ? 8 : 0); if (!m || m === 15) continue;
+        const X = (i + 0.5) * s, Y = (j + 0.5) * s, T = [X + s / 2, Y], R = [X + s, Y + s / 2], Bm = [X + s / 2, Y + s], L = [X, Y + s / 2];
+        const seg = (p, q) => { segs.push(p[0], p[1], q[0], q[1]); };
+        switch (m) { case 1: case 14: seg(L, T); break; case 2: case 13: seg(T, R); break; case 3: case 12: seg(L, R); break; case 4: case 11: seg(R, Bm); break;
+          case 6: case 9: seg(T, Bm); break; case 7: case 8: seg(L, Bm); break; case 5: seg(L, T); seg(R, Bm); break; case 10: seg(T, R); seg(L, Bm); break; }
+      }
+      const sm = chainSimplify(segs, 0.75 * s);
+      x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = 'rgb(30,29,24)'; x.lineWidth = rr * 2; x.stroke(sm);
+      // keep only the outer half: the product's own area is cut out
+      x.globalCompositeOperation = 'destination-out'; x.imageSmoothingEnabled = true; x.drawImage(mk, 0, 0, rc.width, rc.height);
+      x.globalCompositeOperation = 'source-over'; x.lineWidth = Math.max(1, k * 1.1); x.stroke(sm);
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.95; ctx.drawImage(rc, 0, 0); ctx.restore();
+    }
     function ringFromMask(ctx, mk, wpx) {
       // the outer contour, worked out on the small silhouette grid (a distance transform) and scaled up once - cheap enough to redraw every frame
       const cv = ctx.canvas, k = Math.max(1, cv.width / (cv.clientWidth || cv.width)), W2 = mk.width, H2 = mk.height, ID = mk._id;
@@ -875,5 +1160,5 @@
     return (thumbCache[key] = html);
   }
   const slowMesh = n => n > 60000 && (GPU.failed || !(typeof WebGL2RenderingContext !== 'undefined'));
-  g.TOCHEN_R3D = { hwGL, partsGL, slowMesh, PALETTE, xfPt, meshPrim, meshRel, thumbComp, worldPrims, primBounds, facesOf, shellFaces, camera, draw3D, pick3D, thumbSVG, shade };
+  g.TOCHEN_R3D = { featEdges, featFor, hwGL, partsGL, slowMesh, PALETTE, xfPt, meshPrim, meshRel, thumbComp, worldPrims, primBounds, facesOf, shellFaces, camera, draw3D, pick3D, thumbSVG, shade };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -137,9 +137,9 @@
           <label class="drop small" id="compDrop"><input type="file" id="compInput" accept=".stl,.3mf,model/stl,model/3mf,application/sla" multiple hidden><span class="drop-txt" data-i18n="dropComps"></span></label>
           <div class="stlrow"><label data-i18n="compUnit"></label><select id="compUnit"><option value="auto" data-i18n="unitAuto"></option><option>mm</option><option>cm</option><option>in</option><option>m</option></select></div>
           <div id="compCad"></div>
-          <div id="compList"></div>
           <small class="hint" data-i18n="compHint"></small>
         </div>
+        <div class="complist-wrap"><div id="compList"></div></div>
         <div id="partsActs"></div>
 <div id="bom" hidden></div></div>
     </section>
@@ -203,18 +203,15 @@
       <div class="fp-b">
         <div class="xgroup"><div class="xh" data-i18n="x3d"></div>
           <button class="xbtn" id="xShowShell" hidden><b data-i18n="xShowShell"></b><small data-i18n="xShowShellD"></small></button>
-          <button class="xbtn" id="xStlParts" hidden><b data-i18n="xStlParts"></b><small data-i18n="xStlPartsD"></small></button>
-          <button class="xbtn" id="xStlEach"><b data-i18n="xStlEach"></b><small data-i18n="xStlEachD"></small></button>
-          <div id="xPartsList" class="xparts"></div>
+          <button class="xbtn" id="xStlAll"><b data-i18n="xStlAll"></b><small data-i18n="xStlAllD"></small></button>
           <button class="xbtn" id="xStlBody"><b data-i18n="xStlBody"></b><small data-i18n="xStlBodyD"></small></button>
           <button class="xbtn" id="xStlShell" hidden><b data-i18n="xStlShell"></b><small data-i18n="xStlShellD"></small></button>
           <button class="xbtn" id="xStlInner" hidden><b data-i18n="xStlInner"></b><small data-i18n="xStlInnerD"></small></button>
-          <button class="xbtn" id="xStlAll" hidden><b data-i18n="xStlAll"></b><small data-i18n="xStlAllD"></small></button>
           <label class="xopt" hidden><input type="checkbox" id="xExplode"> <span data-i18n="xExplode"></span></label>
           <p class="fine" data-i18n="xHollowNote"></p>
         </div>
         <div class="xgroup"><div class="xh" data-i18n="xDoc"></div>
-          <button class="xbtn" id="xReport"><b data-i18n="xReport"></b><small data-i18n="xReportD"></small></button>
+          <button class="xbtn" id="xReport"><b data-i18n="xReport"></b></button>
           <button class="xbtn" id="xHtml"><b data-i18n="xHtml"></b><small data-i18n="xHtmlD"></small></button>
           <button class="xbtn" id="xProject"><b data-i18n="save"></b><small data-i18n="xProjectD"></small></button>
         </div>
