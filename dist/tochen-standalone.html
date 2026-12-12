@@ -10750,7 +10750,7 @@ PROJECT STATE: ${chatContext()}`;
     const g = $('#homeGrid');
     setTimeout(() => backfillThumbs(list), 50);
     // a 3D slider: the new-project card first, then the projects from the latest; the one in front stands out
-    const cards = [`<div class="pcard new" data-i="0"><div class="pc-th"><span class="pc-plus">+</span></div><div class="pc-b"><b>${T2('פרויקט חדש', 'New project')}</b><small>${T2('מתחילים מבריף המוצר', 'Start from the product brief')}</small></div><div class="pc-acts"><button class="small primary" data-pnew>${T2('התחלה', 'Start')}</button></div></div>`].concat(list.map((p, k) => {
+    const cards = [`<div class="pcard new" data-i="0"><div class="pc-th"><span class="pc-plus">+</span></div><div class="pc-b"><b>${T2('פרויקט חדש', 'New project')}</b></div><div class="pc-acts"><button class="small primary" data-pnew>${T2('התחלה', 'Start')}</button></div></div>`].concat(list.map((p, k) => {
       const st = STEPS[Math.min(p.step || 0, STEPS.length - 1)], nParts = p.nParts || 0;
       return `<div class="pcard" data-i="${k + 1}" data-pid="${p.id}"><div class="pc-th">${p.thumb ? `<img src="${p.thumb}" alt="">` : `<span class="pc-none">${T2('עדיין אין מוצר', 'No product yet')}</span>`}</div>
         <div class="pc-b"><b>${esc(p.name || T2('פרויקט ללא שם', 'Untitled project'))}</b><small>${esc(ago(p.updated))}</small>
