@@ -337,14 +337,17 @@
     if (UI.stepNow !== 3) return;
     const N = fixNotes().filter(n => n.act && n.act.type !== 'fit' && (ids.includes(noteUid(n)) || (n.uids || []).some(u => ids.includes(u))));
     N.slice(0, 2).forEach(n => {
-      const c = byId(noteUid(n)); if (!c) return;
+      const c = byId(noteUid(n)); if (!c || ignored(c.uid)) return;
       const k = c.uid + '|' + n.text; if (UI.told[k] && Date.now() - UI.told[k] < 4000) return; UI.told[k] = Date.now();
       const head = /^[\u0590-\u05FFA-Za-z]/.test(n.text) && !n.text.startsWith(nm(c)) ? `${nm(c)} - ${n.text}` : n.text;
       const why = n.why ? T2(`\nלמה: ${n.why}`, `\nWhy: ${n.why}`) : '';
       post(head + why, n.sev === 'bad' ? 'block' : 'warn', { fix: n.act, ftext: n.text, fwhy: n.why || null, uid: c.uid });
     });
   }
-  function sevMap() { const m = {}; if (UI.overlap) UI.overlap.forEach(u => { m[u] = 3; }); misplaced().forEach(u => { m[u] = 3; }); analysis.issues.forEach(i => i.uids.forEach(u => { const r = { error: 3, warn: 2, info: 1 }[i.sev]; if (!m[u] || m[u] < r) m[u] = r; })); return m; }
+  const posSig = c => JSON.stringify([c.x, c.y, c.z, c.w, c.d, c.h, c.rot ? c.rot.a : 0]);
+  const ignored = u => { const c = byId(u); return !!(c && c.ignAt && c.ignAt === posSig(c)); };
+  function ignorePart(uid) { const c = byId(uid); if (!c) return; c.ignAt = posSig(c); MISC.key = null; save(); renderAll(); }
+  function sevMap() { const m = {}; if (UI.overlap) UI.overlap.forEach(u => { m[u] = 3; }); misplaced().forEach(u => { m[u] = 3; }); analysis.issues.forEach(i => i.uids.forEach(u => { const r = { error: 3, warn: 2, info: 1 }[i.sev]; if (!m[u] || m[u] < r) m[u] = r; })); Object.keys(m).forEach(u => { if (ignored(u)) delete m[u]; }); return m; }
   function outSign(c) {
     const tf = E.touchedFaces(c, P.env).filter(f => E.FACES[f].axis === c.out);
     if (tf.length) return E.FACES[tf[0]].side ? 1 : -1;
@@ -3919,10 +3922,14 @@ Take every size you can from the datasheet. If a size is not stated, estimate it
     $('#asstBtn').classList.remove('alert'); $('#asstBubble').hidden = true; renderChat(); save();
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-chatfix]'); if (b) { e.stopPropagation(); chatFix(+b.dataset.chatfix); } }, true);
+  // keep the part where the designer put it: no red frame, no more notes on it - until it is moved again
+  document.addEventListener('click', e => { const b = e.target.closest('[data-chatign]'); if (!b) return; e.stopPropagation();
+    const m = (P.chat || [])[+b.dataset.chatign]; if (!m || !m.uid) return; m.ign = true; (P.chat || []).forEach(q => { if (q.uid === m.uid && q.fix && !q.done) q.ign = true; });
+    ignorePart(m.uid); $('#asstBtn').classList.remove('alert'); $('#asstBubble').hidden = true; renderChat(); }, true);
   function renderChat() {
     const log = $('#chatLog'); if (!log) return;
     const msgs = P.chat || [];
-    log.innerHTML = msgs.map((m, i) => `<div class="msg ${m.r} k-${m.k || ''}"><div>${KIND_IC[m.k] ? `<b class="mk">${KIND_IC[m.k]}</b> ` : ''}${fmtMsg(m.text)}${m.busy ? '<span class="spinner"></span>' : ''}${m.fix ? (m.done ? `<div class="mfix done">✓ ${T2('תוקן', 'Fixed')}</div>` : `<button class="mfix" type="button" data-chatfix="${i}">${T2('תיקון המיקום', 'Fix the placement')}</button>`) : ''}</div></div>`).join('');
+    log.innerHTML = msgs.map((m, i) => `<div class="msg ${m.r} k-${m.k || ''}"><div>${KIND_IC[m.k] ? `<b class="mk">${KIND_IC[m.k]}</b> ` : ''}${fmtMsg(m.text)}${m.busy ? '<span class="spinner"></span>' : ''}${m.fix ? (m.done ? `<div class="mfix done">✓ ${T2('תוקן', 'Fixed')}</div>` : m.ign ? `<div class="mfix done">${T2('נשאר במקום שבחרת', 'Kept where you placed it')}</div>` : `<button class="mfix" type="button" data-chatfix="${i}">${T2('תיקון המיקום', 'Fix the placement')}</button>${m.uid ? `<button class="mopen" type="button" data-chatign="${i}">${T2('התעלם', 'Ignore')}</button>` : ''}`) : ''}</div></div>`).join('');
     log.scrollTop = log.scrollHeight;
     const rb = $('#rbChat'); if (rb) { rb.textContent = UI.unread ? String(UI.unread) : ''; rb.classList.toggle('hot', !!UI.unread); }
   }
@@ -3931,9 +3938,9 @@ Take every size you can from the datasheet. If a size is not stated, estimate it
     const txt = m.text.replace(/\n+/g, ' ');
     el.className = 'asst-bubble k-' + (m.k || 'info'); el.hidden = false;
     const note = m.k === 'warn' || m.k === 'block', idx = (P.chat || []).indexOf(m);
-    el.innerHTML = `${note ? `<em class="bt">${m.k === 'block' ? T2('סידור שלא יעבוד', 'This will not work') : T2('הערה על הסידור', 'A note on the layout')}</em>` : ''}<p>${esc(txt.length > 170 ? txt.slice(0, 170) + '…' : txt)}</p>${m.fix && idx >= 0 ? `<div class="bb"><button class="mfix" type="button" data-chatfix="${idx}">${T2('תיקון המיקום', 'Fix the placement')}</button><button class="mopen" type="button">${T2('פרטים', 'Details')}</button></div>` : ''}<button class="x" type="button" title="${T2('סגירה', 'Close')}">✕</button>`;
+    el.innerHTML = `${note ? `<em class="bt">${m.k === 'block' ? T2('סידור שלא יעבוד', 'This will not work') : T2('הערה על הסידור', 'A note on the layout')}</em>` : ''}<p>${esc(txt.length > 170 ? txt.slice(0, 170) + '…' : txt)}</p>${m.fix && idx >= 0 ? `<div class="bb"><button class="mfix" type="button" data-chatfix="${idx}">${T2('תיקון המיקום', 'Fix the placement')}</button>${m.uid ? `<button class="mopen" type="button" data-chatign="${idx}">${T2('התעלם', 'Ignore')}</button>` : ''}<button class="mopen" type="button">${T2('פרטים', 'Details')}</button></div>` : ''}<button class="x" type="button" title="${T2('סגירה', 'Close')}">✕</button>`;
     el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
-    el.onclick = e => { if (e.target.closest('[data-chatfix]')) return; if (e.target.closest('.x')) { el.hidden = true; $('#asstBtn').classList.remove('alert'); return; } setChat(true); };
+    el.onclick = e => { if (e.target.closest('[data-chatfix]') || e.target.closest('[data-chatign]')) return; if (e.target.closest('.x')) { el.hidden = true; $('#asstBtn').classList.remove('alert'); return; } setChat(true); };
   }
   function setChat(open) {
     UI.chatOpen = !!open;
@@ -4648,5 +4655,5 @@ Rules: origin at the min corner of the box; for a cylinder x/y/z is the centre o
   renderProductPanel();
   renderQuestions('done');
   fetch('api/health').then(r => r.ok ? r.json() : null).then(j => { UI.aiAvail = !!(j && j.ai); }).catch(() => { UI.aiAvail = false; });
-  window.__tochen = { P: () => P, UI, E, getShell, renderAll: () => renderAll(), zones: () => productZones(), drawNow: () => renderViewsNow(), usable: (x, y, z) => usableAt(x, y, z), stld: () => STLD, applyBase: n => applyBase(n), wall: c => wallInfo(c) };
+  window.__tochen = { P: () => P, UI, E, getShell, renderAll: () => renderAll(), zones: () => productZones(), drawNow: () => renderViewsNow(), usable: (x, y, z) => usableAt(x, y, z), stld: () => STLD, applyBase: n => applyBase(n), wall: c => wallInfo(c), sev: () => sevMap(), tell: ids => tellNotes(ids), post: (t, k, x) => post(t, k, x) };
 })();
